@@ -14,7 +14,7 @@
   #title { position: fixed; top: 18px; left: 22px; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; opacity: .7; }
   #caption { position: fixed; left: 0; right: 0; bottom: 54px; text-align: center; padding: 0 20px;
              font-style: italic; font-size: clamp(18px, 2.4vw, 30px); min-height: 1.4em; pointer-events: none; }
-  #bar { position: fixed; right: 18px; bottom: 16px; display: flex; gap: 16px; }
+  #bar { position: fixed; right: 18px; bottom: 16px; display: flex; gap: 16px; z-index: 2; }
   button { font: inherit; font-size: 13px; font-style: italic; color: var(--ink); background: none; border: 0;
            border-bottom: 1px solid rgba(20,17,15,.35); padding: 2px 0; cursor: pointer; }
   button:hover { border-bottom-color: var(--ink); }
@@ -282,7 +282,11 @@ function begin(){
 }
 
 document.getElementById('bAgain').onclick = begin;
-document.getElementById('bPoem').onclick = () => document.getElementById('poem').classList.toggle('open');
+const panel = document.getElementById('poem'), bPoem = document.getElementById('bPoem');
+const togglePoem = open => { bPoem.textContent = panel.classList.toggle('open', open) ? 'fermer' : 'le poème'; };
+bPoem.onclick = () => togglePoem();
+cv.onclick = () => togglePoem(false);
+addEventListener('keydown', e => { if (e.key === 'Escape') togglePoem(false); });
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(begin, 300); });
 begin();
 })();
