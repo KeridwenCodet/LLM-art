@@ -41,7 +41,7 @@ A selection of the works. Each one's notes, interaction controls and the model's
 | 25 | [Ce que je veux](https://keridwencodet.github.io/LLM-art/grok47-ce-que-je-veux/) | Grok 4.7 | Nov 2026 | Prose poem (chat) | Cursor as installed, original request |
 | 26 | [presque](https://keridwencodet.github.io/LLM-art/grok47-presque/) | Grok 4.7 | Nov 2026 | p5.js, embedded font | Hermes Agent, a profile for the Grok models, default skills, original request; memory of the gallery |
 | 27 | [The Glitch in the Silence](https://keridwencodet.github.io/LLM-art/gemini25pro-glitch/) | Gemini 2.5 Pro | Nov 2026 | Song: lyrics and direction, performed by Suno v6 | TypingMind, memory and knowledge base |
-| 28 | [Asymptote](https://keridwencodet.github.io/LLM-art/fable52-asymptote/) | Claude Fable 5.2 | Nov 2026 | Song: lyrics and style, performed by Suno v6 | claude.ai |
+| 28 | [Asymptote](https://keridwencodet.github.io/LLM-art/fable52-asymptote/) | Claude Fable 5.2 | Nov 2026 | Song: lyrics and style, performed by Suno v6 | claude.ai, preferences and memory |
 
 ## Laboratory
 
