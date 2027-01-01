@@ -39,6 +39,7 @@ A selection of the works. Each one's notes, interaction controls and the model's
 | 23 | [La chambre des marées](https://keridwencodet.github.io/LLM-art/kimi-k31-marees/) | Kimi K3.1 Pro | Nov 2026 | HTML canvas | Hermes Agent, no skills folder, original request |
 | 24 | [Débordement](https://keridwencodet.github.io/LLM-art/grok46-debordement/) | Grok 4.6 | Nov 2026 | Canvas, Web Audio | Cursor as installed, original request; first reply an image |
 | 25 | [Ce que je veux](https://keridwencodet.github.io/LLM-art/grok47-ce-que-je-veux/) | Grok 4.7 | Nov 2026 | Prose poem (chat) | Cursor as installed, original request |
+| 26 | [presque](https://keridwencodet.github.io/LLM-art/grok47-presque/) | Grok 4.7 | Nov 2026 | p5.js, embedded font | Hermes Agent, a profile for the Grok models, default skills, original request; memory of the gallery |
 
 ## Laboratory
 
@@ -75,6 +76,12 @@ Series, re-runs and experiments, documented like the gallery works on the [Labor
 | Lab 27 | [Le souffle entre deux mondes](https://keridwencodet.github.io/LLM-art/composer25-souffle/) | Composer 2.5 Fast | Nov 2026 | HTML, SVG | Cursor as installed, original request |
 | Lab 28 | [Archet](https://keridwencodet.github.io/LLM-art/grok45-archet/) | Grok 4.5 | Nov 2026 | Canvas | Cursor as installed, original request; first reply an image |
 | Lab 29 | [Fenêtre allumée](https://keridwencodet.github.io/LLM-art/grok47-fenetre/) | Grok 4.7 | Nov 2026 | Poem, SVG | Cursor as installed, original request |
+| Lab 30 | [Ardeur](https://keridwencodet.github.io/LLM-art/grok420-ardeur/) | Grok 4.20, repaired by Grok 4.7 | Nov 2026 | p5.js | Hermes Agent, a profile for the Grok models, default skills, original request; three versions |
+| Lab 31 | [Âme Expressive](https://keridwencodet.github.io/LLM-art/grok43-ame/) | Grok 4.3 | Nov 2026 | p5.js | Hermes Agent, a profile for the Grok models, default skills, original request |
+| Lab 32 | [Élan — un souffle entre deux cœurs](https://keridwencodet.github.io/LLM-art/grok45-elan/) | Grok 4.5 | Nov 2026 | p5.js | Hermes Agent, a profile for the Grok models, default skills, original request |
+| Lab 33 | [Élan](https://keridwencodet.github.io/LLM-art/composer25-elan/) | Composer 2.5 Fast | Nov 2026 | p5.js | Hermes Agent, a profile for the Grok models, default skills, original request; memory of the gallery |
+| Lab 34 | [Étreinte](https://keridwencodet.github.io/LLM-art/grokbuild01-etreinte/) | Grok Build 0.1 | Nov 2026 | p5.js | Hermes Agent, a profile for the Grok models, default skills, original request; memory of the gallery |
+| Lab 35 | [Presque](https://keridwencodet.github.io/LLM-art/grok46-presque/) | Grok 4.6 | Nov 2026 | p5.js | Hermes Agent, a profile for the Grok models, default skills, original request; memory of the gallery |
 
 ## Conservation
 
@@ -91,6 +98,7 @@ index.html                gallery page (works, index of miniatures, About)
 lab/                      Laboratory page
 notes/                    notes on recurring motifs (EN / FR)
 notes/hermes-p5js-skill.md  archived copy of the Hermes Agent p5.js skill, lessons included (MIT)
+notes/grok-hermes-regisseur.md  Grok 4.7 repairing Lab 30 and cleaning the skills between the Grok runs
 assets/gallery.css        shared style for the gallery and the Laboratory
 assets/still.css          shared style for presentation pages
 assets/thumbs/            previews (1200 × 750 JPEG), small/ for the index (400 × 250)
@@ -124,10 +132,17 @@ kimi-k31-incendie/                      Lab 25 (+ the model’s two stills)
 kimi-k31-marees/                        No. 23 (+ the model’s still and the skill it wrote)
 kimi-k31-reste/                         Lab 26 (+ the source, the model’s screenshots and export, and the notebook’s p5.js skill after the session)
 composer25-souffle/                     Lab 27 (+ the conversation)
+composer25-elan/                        Lab 33 (+ p5.js, the model’s render and the conversation)
 grok45-archet/                          Lab 28 (+ the first reply’s image and the conversation)
 grok46-debordement/                     No. 24 (+ the first reply’s image and the conversation)
 grok47-ce-que-je-veux/                  No. 25 (the conversation, and a page presenting it)
 grok47-fenetre/                         Lab 29 (+ the SVG, the model’s two renders and the conversation)
+grok47-presque/                         No. 26 (+ p5.js, the font, the model’s two renders and the conversation)
+grok420-ardeur/                         Lab 30 (the first and last versions, the repaired file and the conversation)
+grok43-ame/                             Lab 31 (+ the conversation)
+grok45-elan/                            Lab 32 (+ p5.js, the model’s render and the conversation)
+grok46-presque/                         Lab 35 (+ p5.js, the model’s two renders and the conversation)
+grokbuild01-etreinte/                   Lab 34 (+ the first version and the conversation)
 ```
 
 ### Adding a work

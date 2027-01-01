@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presque</title>
+  <script src="./p5.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
+  <script>if (typeof p5 !== "undefined") p5.disableFriendlyErrors = true;</script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #1c0b12;
+      color: #f3ddc6;
+      font-family: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 540px;
+      overflow: hidden;
+      background: #1c0b12;
+    }
+    #stage canvas {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+      z-index: 1;
+    }
+    #hud {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px 24px 18px;
+    }
+    .title-block h1 {
+      font-size: clamp(28px, 4.4vw, 52px);
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin: 0 0 6px;
+      color: #f6e2cc;
+      text-shadow: 0 2px 24px rgba(20, 8, 12, 0.7);
+    }
+    .title-block p {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: lowercase;
+      color: rgba(243, 221, 198, 0.62);
+    }
+    #mood {
+      margin-top: 10px;
+      font-style: italic;
+      letter-spacing: 0.08em;
+      color: rgba(232, 176, 122, 0.85);
+      min-height: 1.2em;
+      font-size: 14px;
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      pointer-events: auto;
+    }
+    .bar button {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(243, 221, 198, 0.22);
+      background: rgba(20, 8, 12, 0.42);
+      color: #f3ddc6;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 999px;
+    }
+    .bar button:hover, .bar button:focus {
+      outline: none;
+      border-color: rgba(232, 176, 122, 0.7);
+      color: #ffe7c4;
+    }
+    .hint {
+      margin-left: auto;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(243, 221, 198, 0.7);
+      max-width: 280px;
+      line-height: 1.45;
+    }
+    @media (max-width: 640px) {
+      .hint { display: none; }
+      #hud { padding: 16px 14px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .title-block h1 { letter-spacing: 0.12em; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="hud">
+      <div class="title-block">
+        <h1>Presque</h1>
+        <p>deux souffles qui se cherchent</p>
+        <div id="mood">ils se manquent</div>
+      </div>
+      <div class="bar">
+        <button type="button" id="btn-life">autre vie</button>
+        <button type="button" id="btn-pause">pause</button>
+        <button type="button" id="btn-shot">image</button>
+        <span class="hint">glisse pour les chauffer · clique pour un battement · r une autre vie · s l’image</span>
+      </div>
+    </div>
+  </div>
+<script>
+const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const WARP = Math.max(0.2, Math.min(8, parseFloat(new URLSearchParams(location.search).get("warp") || "1") || 1));
+
+const CONFIG = {
+  seed: 2026,
+  yearn: 0.062,
+  missRadius: 128,
+  missPush: 0.08,
+  kissRadius: 50,
+  noiseScale: 0.00255,
+  heatTwist: 1.45,
+  trailFade: 2,
+  preroll: 160
+};
+
+const PALETTE = {
+  wine: [338, 46, 8],
+  ember: [16, 78, 96],
+  rose: [350, 52, 88],
+  gold: [38, 72, 98],
+  cream: [32, 22, 96],
+  violet: [286, 38, 78],
+  dusk: [268, 28, 42]
+};
+
+let bgLayer, trailLayer, fgLayer;
+let heat, HC, HR;
+let aCore, bCore;
+let filaments = [];
+let seekers = [];
+let motes = [];
+let pulses = [];
+let paused = false;
+let settled = false;
+let simTime = 0;
+let kissLife = 0;
+let almostCool = 0;
+let almostOn = false;
+let pointerIn = false;
+let moodEl;
+
+function filamentBudget() {
+  return width < 520 ? 260 : 460;
+}
+function seekerBudget() {
+  return width < 520 ? 16 : 32;
+}
+
+function fbm(x, y, z, oct) {
+  let v = 0, a = 1, f = 1, s = 0;
+  for (let i = 0; i < oct; i++) {
+    v += noise(x * f, y * f, z) * a;
+    s += a;
+    a *= 0.5;
+    f *= 2;
+  }
+  return v / s;
+}
+
+function heatIndex(c, r) { return r * HC + c; }
+
+function addHeat(px, py, amt, rad) {
+  const cellW = width / HC, cellH = height / HR;
+  const cc = px / cellW, rr = py / cellH;
+  const spanC = rad / cellW + 1, spanR = rad / cellH + 1;
+  const c0 = Math.max(0, Math.floor(cc - spanC));
+  const c1 = Math.min(HC - 1, Math.ceil(cc + spanC));
+  const r0 = Math.max(0, Math.floor(rr - spanR));
+  const r1 = Math.min(HR - 1, Math.ceil(rr + spanR));
+  const inv = 1 / (2 * rad * rad);
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      const dx = (c + 0.5) * cellW - px;
+      const dy = (r + 0.5) * cellH - py;
+      const fall = Math.exp(-(dx * dx + dy * dy) * inv);
+      const i = heatIndex(c, r);
+      heat[i] = Math.min(1.7, heat[i] + amt * fall);
+    }
+  }
+}
+
+function sampleHeat(px, py) {
+  const cc = constrain(px / width * (HC - 1), 0, HC - 1);
+  const rr = constrain(py / height * (HR - 1), 0, HR - 1);
+  const c0 = Math.floor(cc), r0 = Math.floor(rr);
+  const c1 = Math.min(c0 + 1, HC - 1), r1 = Math.min(r0 + 1, HR - 1);
+  const fx = cc - c0, fy = rr - r0;
+  const v00 = heat[heatIndex(c0, r0)];
+  const v10 = heat[heatIndex(c1, r0)];
+  const v01 = heat[heatIndex(c0, r1)];
+  const v11 = heat[heatIndex(c1, r1)];
+  return (v00 * (1 - fx) + v10 * fx) * (1 - fy) + (v01 * (1 - fx) + v11 * fx) * fy;
+}
+
+function decayHeat() {
+  for (let i = 0; i < heat.length; i++) heat[i] *= 0.968;
+}
+
+function flowAt(x, y) {
+  const sc = CONFIG.noiseScale;
+  const t = simTime * 0.11;
+  const eps = 0.9;
+  const n1 = noise(x * sc + eps, y * sc, t);
+  const n2 = noise(x * sc - eps, y * sc, t);
+  const n3 = noise(x * sc, y * sc + eps, t);
+  const n4 = noise(x * sc, y * sc - eps, t);
+  const h = sampleHeat(x, y);
+  const warp = fbm(x * sc * 0.55 + 8.1, y * sc * 0.55, t * 0.4, 3);
+  let ang = Math.atan2(n3 - n4, -(n1 - n2)) + h * CONFIG.heatTwist + (warp - 0.5) * 0.9;
+  const mag = 0.42 + h * 1.65 + warp * 0.25;
+  return { x: Math.cos(ang) * mag, y: Math.sin(ang) * mag, h: h };
+}
+
+function homeOf(side) {
+  const t = simTime * 0.035;
+  const nx = noise(side * 9.1 + 0.2, t);
+  const ny = noise(side * 3.7 + 2.4, t + 4.2);
+  return createVector(
+    width * (0.5 + side * 0.195) + (nx - 0.5) * width * 0.12,
+    height * 0.54 + (ny - 0.5) * height * 0.18
+  );
+}
+
+class Souffle {
+  constructor(side, hues) {
+    this.side = side;
+    this.hues = hues;
+    this.pos = homeOf(side);
+    this.vel = createVector(0, 0);
+    this.acc = createVector(0, 0);
+    this.phase = random(TWO_PI);
+    this.rad = Math.min(width, height) * 0.042;
+  }
+  apply(f) { this.acc.add(f); }
+  step() {
+    const home = homeOf(this.side);
+    const toHome = p5.Vector.sub(home, this.pos).mult(0.018);
+    this.acc.add(toHome);
+    this.vel.add(this.acc);
+    this.vel.mult(0.92);
+    this.vel.limit(2.6);
+    this.pos.add(this.vel);
+    this.acc.mult(0);
+    this.pos.x = constrain(this.pos.x, width * 0.08, width * 0.92);
+    this.pos.y = constrain(this.pos.y, height * 0.12, height * 0.88);
+  }
+  paint(g) {
+    const breath = 1 + 0.09 * Math.sin(simTime * 1.05 + this.phase);
+    const R = this.rad * breath;
+    g.noStroke();
+    g.fill(this.hues[1], 40, 55, 10);
+    organic(g, this.pos.x, this.pos.y, R * 3.4, this.phase + 2.1, simTime * 0.12, 0.42);
+    g.fill(this.hues[0], 55, 70, 16);
+    organic(g, this.pos.x, this.pos.y, R * 2.15, this.phase + 0.8, simTime * 0.18, 0.38);
+    g.fill(this.hues[0], 62, 88, 38);
+    organic(g, this.pos.x, this.pos.y, R * 1.15, this.phase, simTime * 0.22, 0.34);
+    g.fill(this.hues[2] || this.hues[0], 40, 100, 62);
+    organic(g, this.pos.x, this.pos.y, R * 0.42, this.phase + 4, simTime * 0.3, 0.22);
+    g.fill(32, 12, 100, 50);
+    g.circle(this.pos.x - R * 0.1, this.pos.y - R * 0.12, R * 0.14);
+  }
+}
+
+function organic(g, x, y, r, seed, t, jagged) {
+  const j = jagged == null ? 0.22 : jagged;
+  g.beginShape();
+  const n = 28;
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * TWO_PI;
+    const d = r * (1 - j + j * 2 * noise(seed, Math.cos(a) * 1.15 + t, Math.sin(a) * 1.15));
+    g.vertex(x + Math.cos(a) * d, y + Math.sin(a) * d);
+  }
+  g.endShape(CLOSE);
+}
+
+class Filament {
+  constructor(core, hue) {
+    this.core = core;
+    this.hue = hue;
+    this.reset(true);
+  }
+  reset(spread) {
+    if (aCore && bCore && random() < 0.2) {
+      const t = random(0.22, 0.78);
+      this.pos = p5.Vector.lerp(aCore.pos, bCore.pos, t);
+      this.pos.add(p5.Vector.random2D().mult(random(10, 55)));
+    } else {
+      const ang = random(TWO_PI);
+      const d = spread ? random(this.core.rad * 1.6, this.core.rad * 6.5) : random(this.core.rad * 1.1, this.core.rad * 3.8);
+      this.pos = createVector(
+        this.core.pos.x + Math.cos(ang) * d,
+        this.core.pos.y + Math.sin(ang) * d
+      );
+    }
+    const out = p5.Vector.random2D().mult(random(0.3, 1.1));
+    this.vel = out;
+    this.trail = [this.pos.copy()];
+    this.life = random(0.75, 1);
+    this.decay = random(0.0011, 0.0026);
+    this.thick = random(1.0, 2.8);
+    this.sat = random(36, 80);
+  }
+  step() {
+    const f = flowAt(this.pos.x, this.pos.y);
+    this.vel.x += f.x * 1.25;
+    this.vel.y += f.y * 1.25;
+    const to = p5.Vector.sub(this.core.pos, this.pos);
+    const dm = to.mag();
+    if (dm > this.core.rad * 7.5) {
+      to.setMag(0.04);
+      this.vel.add(to);
+    } else if (dm < this.core.rad * 0.8) {
+      to.setMag(-0.05);
+      this.vel.add(to);
+    }
+    const other = this.core === aCore ? bCore : aCore;
+    const yo = p5.Vector.sub(other.pos, this.pos);
+    const od = yo.mag();
+    if (od > 1 && od < 320) {
+      yo.setMag(0.018 * (1 - od / 320));
+      this.vel.add(yo);
+    }
+    this.vel.mult(0.965);
+    this.vel.limit(3.2 + f.h * 1.6);
+    this.pos.add(this.vel);
+    this.life -= this.decay;
+    let wrapped = false;
+    if (this.pos.x < -8) { this.pos.x = width + 8; wrapped = true; }
+    if (this.pos.x > width + 8) { this.pos.x = -8; wrapped = true; }
+    if (this.pos.y < -8) { this.pos.y = height + 8; wrapped = true; }
+    if (this.pos.y > height + 8) { this.pos.y = -8; wrapped = true; }
+    if (wrapped) this.trail = [this.pos.copy()];
+    else {
+      this.trail.push(this.pos.copy());
+      if (this.trail.length > 34) this.trail.shift();
+    }
+    if (this.life <= 0) this.reset(false);
+  }
+  paint(g) {
+    if (this.trail.length < 2) return;
+    ribbon(g, this.trail, this.hue, this.sat * 0.45, 62, this.life * 28, this.thick * 3.1);
+    ribbon(g, this.trail, this.hue, this.sat, 96, this.life * 90, this.thick);
+  }
+}
+
+function ribbon(g, trail, hue, sat, bri, alpha, weight) {
+  g.noFill();
+  g.stroke(hue, sat, bri, alpha);
+  g.strokeWeight(weight);
+  let drawing = false;
+  for (let i = 0; i < trail.length; i++) {
+    if (i > 0) {
+      const dx = trail[i].x - trail[i - 1].x;
+      const dy = trail[i].y - trail[i - 1].y;
+      if (dx * dx + dy * dy > 28 * 28) {
+        if (drawing) { g.endShape(); drawing = false; }
+        continue;
+      }
+    }
+    if (!drawing) { g.beginShape(); drawing = true; }
+    g.curveVertex(trail[i].x, trail[i].y);
+  }
+  if (drawing) g.endShape();
+}
+
+class Seeker {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.fromA = random() < 0.5;
+    const src = this.fromA ? aCore : bCore;
+    const ang = random(TWO_PI);
+    this.pos = createVector(
+      src.pos.x + Math.cos(ang) * src.rad,
+      src.pos.y + Math.sin(ang) * src.rad
+    );
+    this.vel = createVector(0, 0);
+    this.trail = [this.pos.copy()];
+    this.life = 1;
+    this.hue = this.fromA ? PALETTE.ember[0] : PALETTE.violet[0];
+  }
+  step() {
+    const dst = this.fromA ? bCore : aCore;
+    const f = flowAt(this.pos.x, this.pos.y);
+    this.vel.x += f.x * 0.7;
+    this.vel.y += f.y * 0.7;
+    const pull = p5.Vector.sub(dst.pos, this.pos);
+    const d = Math.max(pull.mag(), 1);
+    pull.setMag(0.045 + sampleHeat(this.pos.x, this.pos.y) * 0.08);
+    this.vel.add(pull);
+    this.vel.mult(0.94);
+    this.vel.limit(3.1);
+    this.pos.add(this.vel);
+    this.life -= 0.0045;
+    const dxw = this.trail.length ? this.pos.x - this.trail[this.trail.length - 1].x : 0;
+    const dyw = this.trail.length ? this.pos.y - this.trail[this.trail.length - 1].y : 0;
+    if (dxw * dxw + dyw * dyw > 28 * 28) this.trail = [this.pos.copy()];
+    else {
+      this.trail.push(this.pos.copy());
+      if (this.trail.length > 14) this.trail.shift();
+    }
+    if (d < dst.rad * 0.9 || this.life <= 0) this.reset();
+  }
+  paint(g) {
+    if (this.trail.length < 2) return;
+    ribbon(g, this.trail, this.hue, 48, 92, this.life * 40, 2.2);
+    ribbon(g, this.trail, PALETTE.gold[0], 62, 98, this.life * 78, 0.9);
+  }
+}
+
+class Pulse {
+  constructor(x, y, gold) {
+    this.x = x; this.y = y;
+    this.r = 10;
+    this.life = 1;
+    this.gold = gold;
+  }
+  step() {
+    this.r += 1.7;
+    this.life -= 0.009;
+  }
+  paint() {
+    noFill();
+    const hue = this.gold ? PALETTE.gold[0] : PALETTE.rose[0];
+    stroke(hue, 64, 98, this.life * 72);
+    strokeWeight(1.15 + this.life);
+    circle(this.x, this.y, this.r * 2);
+  }
+}
+
+class Mote {
+  constructor() {
+    this.pos = createVector(random(width), random(height));
+    this.phase = random(TWO_PI);
+    this.sz = random(0.7, 2.2);
+    this.hue = random() < 0.45 ? PALETTE.cream[0] : (random() < 0.5 ? PALETTE.gold[0] : PALETTE.rose[0]);
+  }
+  step() {
+    const n = flowAt(this.pos.x, this.pos.y);
+    this.pos.x += n.x * 0.4 + Math.cos(this.phase + simTime * 0.7) * 0.16;
+    this.pos.y += n.y * 0.4 + Math.sin(this.phase * 1.3 + simTime * 0.55) * 0.13;
+    if (this.pos.x < 0) this.pos.x += width;
+    if (this.pos.x > width) this.pos.x -= width;
+    if (this.pos.y < 0) this.pos.y += height;
+    if (this.pos.y > height) this.pos.y -= height;
+  }
+  paint(g) {
+    g.noStroke();
+    g.fill(this.hue, 22, 96, 16 + 12 * (0.5 + 0.5 * Math.sin(simTime + this.phase)));
+    g.circle(this.pos.x, this.pos.y, this.sz);
+  }
+}
+
+function fadeTrails() {
+  const ctx = trailLayer.drawingContext;
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-out";
+  trailLayer.noStroke();
+  trailLayer.colorMode(RGB, 255, 255, 255, 255);
+  trailLayer.fill(0, 0, 0, CONFIG.trailFade * 2.2);
+  trailLayer.rect(0, 0, width, height);
+  ctx.restore();
+  trailLayer.colorMode(HSB, 360, 100, 100, 100);
+}
+
+function bakeBg() {
+  randomSeed(CONFIG.seed);
+  noiseSeed(CONFIG.seed);
+  bgLayer = createGraphics(width, height);
+  bgLayer.pixelDensity(1);
+  bgLayer.colorMode(HSB, 360, 100, 100, 100);
+  bgLayer.noStroke();
+  bgLayer.background(338, 42, 14);
+  for (let i = 0; i < 36; i++) {
+    const t = i / 36;
+    bgLayer.fill(332 - t * 10, 38 + t * 12, 18 - t * 6, 28);
+    bgLayer.ellipse(width * 0.5, height * 0.5, width * (1.6 - t * 0.7), height * (1.55 - t * 0.55));
+  }
+  for (let y = 0; y < height; y += 3) {
+    for (let x = 0; x < width; x += 3) {
+      const n = fbm(x * 0.0032, y * 0.0032, CONFIG.seed * 0.01, 4);
+      const w = fbm(x * 0.0014 + n * 2.2, y * 0.0014, 0.4, 3);
+      if (n > 0.42) {
+        bgLayer.fill(n > 0.62 ? 350 : 278, 28 + n * 22, 16 + w * 14, 14 + n * 18);
+        bgLayer.rect(x, y, 3, 3);
+      }
+    }
+  }
+  for (let k = 0; k < 9; k++) {
+    const cx = width * noise(k * 1.7, CONFIG.seed * 0.01);
+    const cy = height * noise(k * 2.3, CONFIG.seed * 0.02 + 3);
+    const rr = Math.min(width, height) * (0.14 + noise(k, 8) * 0.22);
+    bgLayer.fill(k % 2 ? 286 : 348, 32, 28, 14);
+    organic(bgLayer, cx, cy, rr, k * 2.1, 0.4, 0.4);
+  }
+  for (let i = 0; i < 7000; i++) {
+    const x = random(width), y = random(height);
+    const n = fbm(x * 0.004, y * 0.004, 0.2, 3);
+    bgLayer.fill(32, 14, 92, 6 + n * 10);
+    bgLayer.circle(x, y, n > 0.55 ? 1.6 : 0.9);
+  }
+  for (let i = 0; i < 10; i++) {
+    const t = i / 10;
+    bgLayer.fill(338, 48, 6, 6 + t * 8);
+    const pad = t * 0.22;
+    bgLayer.rect(0, 0, width, height * pad * 0.35);
+    bgLayer.rect(0, height * (1 - pad * 0.35), width, height * pad * 0.35);
+    bgLayer.rect(0, 0, width * pad * 0.22, height);
+    bgLayer.rect(width * (1 - pad * 0.22), 0, width * pad * 0.22, height);
+  }
+}
+
+function stampScar(x, y) {
+  trailLayer.noFill();
+  trailLayer.stroke(PALETTE.gold[0], 60, 98, 42);
+  trailLayer.strokeWeight(1.1);
+  const r = 16 + random(10);
+  trailLayer.arc(x, y, r * 2, r * 1.4, random(-0.4, 0.4), random(PI - 0.5, PI + 0.2));
+}
+
+function stepCores() {
+  const delta = p5.Vector.sub(bCore.pos, aCore.pos);
+  const d = Math.max(delta.mag(), 1);
+  const dir = delta.copy().div(d);
+  const midX = (aCore.pos.x + bCore.pos.x) * 0.5;
+  const midY = (aCore.pos.y + bCore.pos.y) * 0.5;
+  const midHeat = sampleHeat(midX, midY);
+  const yearn = CONFIG.yearn * (1 + 1.1 * midHeat);
+  aCore.apply(dir.copy().mult(yearn));
+  bCore.apply(dir.copy().mult(-yearn));
+  const barrier = CONFIG.missRadius * (1 - 0.78 * constrain(midHeat, 0, 1));
+  if (d < barrier && kissLife <= 0) {
+    const push = (barrier - d) * CONFIG.missPush * (1 - midHeat * 0.85);
+    aCore.apply(dir.copy().mult(-push));
+    bCore.apply(dir.copy().mult(push));
+  }
+  almostOn = d < CONFIG.missRadius * 0.72 && d > CONFIG.kissRadius;
+  if (almostOn && almostCool <= 0) {
+    pulses.push(new Pulse(midX, midY, true));
+    stampScar(midX, midY);
+    almostCool = 42;
+    for (const fil of filaments) {
+      if (random() < 0.08) {
+        const kick = p5.Vector.sub(fil.core === aCore ? bCore.pos : aCore.pos, fil.pos);
+        kick.setMag(0.6);
+        fil.vel.add(kick);
+      }
+    }
+  }
+  if (d < CONFIG.kissRadius && midHeat > 0.22 && kissLife <= 0) {
+    kissLife = 88;
+    pulses.push(new Pulse(midX, midY, true));
+    pulses.push(new Pulse(midX, midY, false));
+    addHeat(midX, midY, 0.35, 70);
+  }
+  if (kissLife > 0) {
+    const ang = simTime * 0.9;
+    const orbit = 22 + 8 * Math.sin(simTime * 2.2);
+    const cx = midX, cy = midY;
+    aCore.pos.x = lerp(aCore.pos.x, cx + Math.cos(ang) * orbit, 0.12);
+    aCore.pos.y = lerp(aCore.pos.y, cy + Math.sin(ang) * orbit, 0.12);
+    bCore.pos.x = lerp(bCore.pos.x, cx - Math.cos(ang) * orbit, 0.12);
+    bCore.pos.y = lerp(bCore.pos.y, cy - Math.sin(ang) * orbit, 0.12);
+    kissLife--;
+    if (kissLife === 1) {
+      aCore.vel.add(-1.4, 0.4);
+      bCore.vel.add(1.4, -0.4);
+    }
+  }
+  aCore.step();
+  bCore.step();
+  if (almostCool > 0) almostCool--;
+  return { d, midX, midY, midHeat };
+}
+
+function paintBridge(g, mid) {
+  if (mid.d > CONFIG.missRadius * 1.15) return;
+  const t = constrain(1 - mid.d / (CONFIG.missRadius * 1.15), 0, 1);
+  g.noFill();
+  g.stroke(PALETTE.gold[0], 55, 96, 8 + t * 28 + (kissLife > 0 ? 20 : 0));
+  g.strokeWeight(0.6 + t * 1.4);
+  const mx = mid.midX + (noise(simTime * 0.2, 3) - 0.5) * 18;
+  const my = mid.midY + (noise(simTime * 0.2, 7) - 0.5) * 18;
+  g.beginShape();
+  g.curveVertex(aCore.pos.x, aCore.pos.y);
+  g.curveVertex(aCore.pos.x, aCore.pos.y);
+  g.curveVertex(mx, my);
+  g.curveVertex(bCore.pos.x, bCore.pos.y);
+  g.curveVertex(bCore.pos.x, bCore.pos.y);
+  g.endShape();
+}
+
+function stepWorld() {
+  simTime += 0.016 * WARP * (REDUCE ? 0.2 : 1);
+  if (pointerIn && mouseX >= 0 && mouseY >= 0 && mouseX <= width && mouseY <= height) {
+    addHeat(mouseX, mouseY, 0.055 * WARP, Math.min(width, height) * 0.11);
+  }
+  decayHeat();
+  if (aCore) {
+    addHeat(aCore.pos.x, aCore.pos.y, 0.024, aCore.rad * 3.8);
+    addHeat(bCore.pos.x, bCore.pos.y, 0.024, bCore.rad * 3.8);
+  }
+  const mid = stepCores();
+  for (let i = 0; i < filaments.length; i++) filaments[i].step();
+  for (let i = 0; i < seekers.length; i++) seekers[i].step();
+  for (let i = 0; i < motes.length; i++) motes[i].step();
+  for (let i = pulses.length - 1; i >= 0; i--) {
+    pulses[i].step();
+    if (pulses[i].life <= 0) pulses.splice(i, 1);
+  }
+  fadeTrails();
+  for (let i = 0; i < filaments.length; i++) filaments[i].paint(trailLayer);
+  for (let i = 0; i < seekers.length; i++) seekers[i].paint(trailLayer);
+  paintBridge(trailLayer, mid);
+  return mid;
+}
+
+function paintForeground() {
+  fgLayer.clear();
+  fgLayer.colorMode(HSB, 360, 100, 100, 100);
+  for (let i = 0; i < motes.length; i++) motes[i].paint(fgLayer);
+  aCore.paint(fgLayer);
+  bCore.paint(fgLayer);
+}
+
+function initWorld() {
+  randomSeed(CONFIG.seed);
+  noiseSeed(CONFIG.seed);
+  noiseDetail(4, 0.5);
+  HC = width < 520 ? 22 : 32;
+  HR = width < 520 ? 14 : 20;
+  heat = new Float32Array(HC * HR);
+  simTime = 0;
+  kissLife = 0;
+  almostCool = 0;
+  almostOn = false;
+  pulses = [];
+  aCore = new Souffle(-1, [PALETTE.ember[0], PALETTE.rose[0], PALETTE.gold[0]]);
+  bCore = new Souffle(1, [PALETTE.violet[0], PALETTE.dusk[0], PALETTE.cream[0]]);
+  aCore.rad = Math.min(width, height) * 0.048;
+  bCore.rad = Math.min(width, height) * 0.046;
+  filaments = [];
+  const n = filamentBudget();
+  for (let i = 0; i < n; i++) {
+    const core = i < n / 2 ? aCore : bCore;
+    const hue = core === aCore
+      ? (random() < 0.7 ? PALETTE.ember[0] : PALETTE.gold[0])
+      : (random() < 0.7 ? PALETTE.violet[0] : PALETTE.cream[0]);
+    filaments.push(new Filament(core, hue));
+  }
+  seekers = [];
+  for (let i = 0; i < seekerBudget(); i++) seekers.push(new Seeker());
+  motes = [];
+  const mc = width < 520 ? 55 : 110;
+  for (let i = 0; i < mc; i++) motes.push(new Mote());
+  if (trailLayer) trailLayer.clear();
+}
+
+function preroll(n) {
+  for (let i = 0; i < n; i++) stepWorld();
+  settled = true;
+}
+
+function rebuild(keepSeed) {
+  const stage = document.getElementById("stage");
+  const w = Math.max(320, stage.clientWidth);
+  const h = Math.max(420, stage.clientHeight);
+  resizeCanvas(w, h);
+  pixelDensity(1);
+  colorMode(HSB, 360, 100, 100, 100);
+  bgLayer = null;
+  trailLayer = createGraphics(w, h);
+  trailLayer.pixelDensity(1);
+  trailLayer.colorMode(HSB, 360, 100, 100, 100);
+  fgLayer = createGraphics(w, h);
+  fgLayer.pixelDensity(1);
+  if (!keepSeed) { /* seed already set */ }
+  bakeBg();
+  initWorld();
+  preroll(REDUCE ? 40 : CONFIG.preroll);
+}
+
+function setMood() {
+  if (!moodEl) return;
+  let txt = "ils se manquent";
+  if (paused) txt = "retenu";
+  else if (kissLife > 0) txt = "un instant";
+  else if (almostOn) txt = "presque";
+  moodEl.textContent = txt;
+}
+
+function setup() {
+  moodEl = document.getElementById("mood");
+  const stage = document.getElementById("stage");
+  const w = Math.max(320, stage.clientWidth);
+  const h = Math.max(420, stage.clientHeight);
+  const cnv = createCanvas(w, h);
+  cnv.parent("stage");
+  pixelDensity(1);
+  colorMode(HSB, 360, 100, 100, 100);
+  frameRate(60);
+  trailLayer = createGraphics(w, h);
+  trailLayer.pixelDensity(1);
+  trailLayer.colorMode(HSB, 360, 100, 100, 100);
+  fgLayer = createGraphics(w, h);
+  fgLayer.pixelDensity(1);
+  bakeBg();
+  initWorld();
+  preroll(REDUCE ? 40 : CONFIG.preroll);
+  if (REDUCE) noLoop();
+  wireHud();
+  exposeArt();
+}
+
+function draw() {
+  if (paused) {
+    image(bgLayer, 0, 0);
+    image(trailLayer, 0, 0);
+    paintForeground();
+    image(fgLayer, 0, 0);
+    for (const p of pulses) p.paint();
+    setMood();
+    return;
+  }
+  stepWorld();
+  image(bgLayer, 0, 0);
+  image(trailLayer, 0, 0);
+  paintForeground();
+  image(fgLayer, 0, 0);
+  for (const p of pulses) p.paint();
+  setMood();
+}
+
+function pulseAt(x, y) {
+  addHeat(x, y, 0.95, Math.min(width, height) * 0.16);
+  pulses.push(new Pulse(x, y, true));
+  const boost = CONFIG.yearn * 6;
+  const dir = p5.Vector.sub(bCore.pos, aCore.pos);
+  if (dir.mag() > 1) {
+    dir.normalize();
+    aCore.apply(dir.copy().mult(boost));
+    bCore.apply(dir.copy().mult(-boost));
+  }
+}
+
+function reseed(s) {
+  CONFIG.seed = (s === undefined || s === null) ? floor(random(1, 99999)) : (s | 0);
+  settled = false;
+  bakeBg();
+  initWorld();
+  preroll(REDUCE ? 40 : CONFIG.preroll);
+}
+
+function togglePause() {
+  paused = !paused;
+  const btn = document.getElementById("btn-pause");
+  if (btn) btn.textContent = paused ? "reprendre" : "pause";
+  if (REDUCE) {
+    if (paused) noLoop(); else loop();
+  }
+}
+
+function mousePressed(evt) {
+  if (evt && evt.target && evt.target.closest && evt.target.closest("button")) return;
+  if (mouseX < 0 || mouseY < 0 || mouseX > width || mouseY > height) return;
+  pointerIn = true;
+  pulseAt(mouseX, mouseY);
+}
+
+function mouseMoved() { pointerIn = true; }
+function mouseDragged() {
+  pointerIn = true;
+  addHeat(mouseX, mouseY, 0.12, Math.min(width, height) * 0.12);
+}
+function mouseReleased() { /* keep residual heat */ }
+function mouseOut() { pointerIn = false; }
+
+function touchStarted() {
+  if (touches.length) {
+    pointerIn = true;
+    pulseAt(touches[0].x, touches[0].y);
+  }
+  return true;
+}
+function touchMoved() {
+  if (touches.length) {
+    pointerIn = true;
+    addHeat(touches[0].x, touches[0].y, 0.12, Math.min(width, height) * 0.12);
+  }
+  return false;
+}
+
+function keyPressed() {
+  if (key === "s" || key === "S") saveCanvas("presque-" + CONFIG.seed, "png");
+  if (key === "g" || key === "G") saveGif("presque-" + CONFIG.seed, 4);
+  if (key === "r" || key === "R") reseed();
+  if (key === " ") {
+    togglePause();
+    return false;
+  }
+}
+
+function windowResized() {
+  rebuild(true);
+}
+
+function wireHud() {
+  const life = document.getElementById("btn-life");
+  const pause = document.getElementById("btn-pause");
+  const shot = document.getElementById("btn-shot");
+  life.addEventListener("click", (e) => { e.stopPropagation(); reseed(); });
+  pause.addEventListener("click", (e) => { e.stopPropagation(); togglePause(); });
+  shot.addEventListener("click", (e) => {
+    e.stopPropagation();
+    saveCanvas("presque-" + CONFIG.seed, "png");
+  });
+}
+
+function exposeArt() {
+  window.__ART = {
+    get state() {
+      if (paused) return "pause";
+      if (kissLife > 0) return "baiser";
+      if (almostOn) return "presque";
+      return "cherche";
+    },
+    get frame() { return frameCount; },
+    get fps() { return typeof frameRate === "function" ? frameRate() : 0; },
+    get settled() { return settled; },
+    get particles() { return filaments.length + seekers.length + motes.length; },
+    get seed() { return CONFIG.seed; },
+    get kissLife() { return kissLife; },
+    pulseAt: function (x, y) { pulseAt(x, y); },
+    reseed: function (s) { reseed(s); },
+    togglePause: function () { togglePause(); }
+  };
+}
+</script>
+</body>
+</html>

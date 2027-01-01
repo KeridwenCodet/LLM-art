@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Étreinte • Art Expressif</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #0a0508;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    canvas {
+      display: block;
+    }
+    .overlay {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      color: #c9a3a3;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+      line-height: 1.4;
+    }
+    .title {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      color: #e8d5d0;
+      font-size: 13px;
+      letter-spacing: 3px;
+      opacity: 0.65;
+      pointer-events: none;
+      font-weight: 300;
+    }
+    .hint {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      color: #8a6a6a;
+      font-size: 10px;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="title">ÉTREINTE</div>
+  <div class="overlay">
+    Dans le silence des couleurs,<br>
+    je te serre contre moi.
+  </div>
+  <div class="hint">Souris pour caresser • Clic pour un éclat • S sauvegarder • R renouveau • Espace pause</div>
+
+  <script>
+    let particles = [];
+    let trail;
+    let gestures = [];
+    let t = 0;
+    let paused = false;
+    let seed = 42;
+
+    const NUM_PARTICLES = 650;
+    const NUM_GESTURES = 5;
+
+    function preload() {
+      // nothing for now
+    }
+
+    function setup() {
+      createCanvas(windowWidth, windowHeight);
+      pixelDensity(1);
+      colorMode(HSB, 360, 100, 100, 100);
+      
+      randomSeed(seed);
+      noiseSeed(seed);
+      
+      trail = createGraphics(width, height);
+      trail.colorMode(HSB, 360, 100, 100, 100);
+      trail.background(0, 0, 3);
+      
+      // Seed particles
+      particles = [];
+      for (let i = 0; i < NUM_PARTICLES; i++) {
+        particles.push(new Particle(random(width), random(height)));
+      }
+      
+      // Seed initial expressive gestures (calligraphic strokes)
+      gestures = [];
+      for (let i = 0; i < NUM_GESTURES; i++) {
+        gestures.push(new ExpressiveGesture());
+      }
+    }
+
+    class Particle {
+      constructor(x, y) {
+        this.pos = createVector(x, y);
+        this.prev = this.pos.copy();
+        this.vel = createVector(random(-0.5, 0.5), random(-0.5, 0.5));
+        this.acc = createVector(0, 0);
+        this.life = random(40, 95);
+        this.size = random(0.8, 2.8);
+        this.hueBase = random(345, 25); // passionate warm range (wraps nicely)
+        this.sat = random(65, 92);
+        this.bri = random(78, 96);
+        this.drag = random(0.92, 0.98);
+      }
+
+      update() {
+        this.prev = this.pos.copy();
+
+        let force = createVector(0, 0);
+
+        // Rich organic flow: curl-like noise field + domain warp flavor
+        let nx = this.pos.x * 0.0042;
+        let ny = this.pos.y * 0.0042;
+        let nz = t * 0.018;
+        
+        // Curl approximation for swirling motion
+        let eps = 0.015;
+        let dndx = (noise(nx + eps, ny, nz) - noise(nx - eps, ny, nz)) / (2 * eps);
+        let dndy = (noise(nx, ny + eps, nz) - noise(nx, ny - eps, nz)) / (2 * eps);
+        let curl = createVector(dndy, -dndx);
+        force.add(curl.mult(1.35));
+
+        // Gentle global drift (breathing motion)
+        let drift = createVector(
+          noise(nx * 0.6, ny * 0.6, t * 0.008) - 0.5,
+          noise(nx * 0.6 + 12, ny * 0.6 + 7, t * 0.009) - 0.5
+        );
+        force.add(drift.mult(0.6));
+
+        // Mouse caress — the heart of the interaction
+        // Soft attraction when near, like fingers tracing skin
+        if (mouseX > 0 && mouseY > 0) {
+          let toMouse = createVector(mouseX, mouseY);
+          let d = dist(this.pos.x, this.pos.y, mouseX, mouseY);
+          
+          if (d > 2 && d < 420) {
+            let attraction = p5.Vector.sub(toMouse, this.pos);
+            attraction.normalize();
+            
+            // Stronger pull when closer (intimate), softer from afar
+            let strength = map(d, 2, 420, 1.8, 0.15);
+            // Add a bit of tangential swirl near the cursor (playful caress)
+            let tangent = createVector(-attraction.y, attraction.x).mult(0.35);
+            
+            attraction.mult(strength);
+            force.add(attraction);
+            force.add(tangent.mult(map(d, 2, 180, 1.1, 0.2)));
+          }
+        }
+
+        this.acc.add(force);
+        this.vel.add(this.acc);
+        this.vel.limit(3.2);
+        this.vel.mult(this.drag);
+        this.pos.add(this.vel);
+        this.acc.mult(0);
+
+        // Soft wrap with slight momentum carry-over
+        if (this.pos.x < 0) { this.pos.x = width; this.prev.x = width; }
+        if (this.pos.x > width) { this.pos.x = 0; this.prev.x = 0; }
+        if (this.pos.y < 0) { this.pos.y = height; this.prev.y = height; }
+        if (this.pos.y > height) { this.pos.y = 0; this.prev.y = 0; }
+
+        // Life cycle — particles are reborn with fresh energy
+        this.life -= 0.035;
+        if (this.life <= 0) {
+          this.respawn();
+        }
+      }
+
+      respawn() {
+        this.pos = createVector(random(width), random(height));
+        this.prev = this.pos.copy();
+        this.vel = p5.Vector.random2D().mult(random(0.4, 1.8));
+        this.life = random(55, 100);
+        this.hueBase = random(345, 25);
+        this.sat = random(60, 88);
+        this.bri = random(75, 95);
+      }
+
+      display(buffer) {
+        let alpha = map(this.life, 0, 100, 12, 68);
+        let strokeHue = (this.hueBase + sin(t * 0.4 + this.pos.x * 0.002) * 8) % 360;
+        
+        buffer.stroke(strokeHue, this.sat, this.bri, alpha);
+        // Expressive weight: thicker when slower (calligraphic feel), plus tiny local wobble
+        let speedFactor = map(this.vel.mag(), 0, 3.5, 1.35, 0.65);
+        let localWobble = (noise(this.pos.x * 0.01, this.pos.y * 0.01, t * 0.4) - 0.5) * 0.18 + 1;
+        buffer.strokeWeight(this.size * speedFactor * localWobble);
+
+        buffer.line(this.prev.x, this.prev.y, this.pos.x, this.pos.y);
+      }
+    }
+
+    class ExpressiveGesture {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.points = [];
+        let cx = random(width * 0.2, width * 0.8);
+        let cy = random(height * 0.25, height * 0.75);
+        let baseLen = random(120, 280);
+        
+        // Create a sensual, calligraphic curve with several control points
+        let n = floor(random(4, 7));
+        for (let i = 0; i < n; i++) {
+          let a = (i / (n - 1)) * TWO_PI * 1.3 + random(-0.6, 0.6);
+          let r = baseLen * (0.6 + noise(i) * 0.7);
+          let px = cx + cos(a) * r * (0.7 + sin(i) * 0.4);
+          let py = cy + sin(a) * r * 0.55 + (i - n/2) * random(15, 35);
+          this.points.push(createVector(px, py));
+        }
+        
+        this.life = random(240, 420);
+        this.hue = random(340, 18);
+        this.thickness = random(1.2, 3.8);
+        this.phase = random(TWO_PI);
+        this.wobble = random(0.6, 1.4);
+      }
+
+      update() {
+        this.life -= 0.7;
+        
+        // Organic evolution of the gesture — like a hand moving slowly
+        for (let i = 0; i < this.points.length; i++) {
+          let p = this.points[i];
+          let idx = i / this.points.length;
+          
+          // Slow breathing + noise drift
+          let nx = p.x * 0.002 + t * 0.009 * this.wobble;
+          let ny = p.y * 0.002 + t * 0.011;
+          
+          let dx = (noise(nx, ny, i * 0.7) - 0.5) * 1.8;
+          let dy = (noise(nx + 4, ny + 11, i * 1.1) - 0.5) * 1.4;
+          
+          p.x += dx;
+          p.y += dy;
+          
+          // Subtle attraction to mouse for intimacy
+          if (mouseX > 0 && mouseY > 0) {
+            let d = dist(p.x, p.y, mouseX, mouseY);
+            if (d < 380) {
+              let pull = p5.Vector.sub(createVector(mouseX, mouseY), p);
+              pull.mult(0.0008 * (1 - d / 380));
+              p.add(pull);
+            }
+          }
+        }
+        
+        if (this.life <= 0 || random() < 0.0015) {
+          this.reset();
+        }
+      }
+
+      display() {
+        if (this.points.length < 2) return;
+        
+        let alpha = map(this.life, 0, 280, 8, 55);
+        // Softer, more organic thickness variation (less regular pulse)
+        let thick = this.thickness * (0.88 + (noise(t * 0.65 + this.phase * 1.3) - 0.5) * 0.26);
+        
+        noFill();
+        strokeWeight(thick);
+        
+        // Draw the main expressive stroke with slight color variation along length
+        beginShape();
+        for (let i = 0; i < this.points.length; i++) {
+          let p = this.points[i];
+          let pct = i / (this.points.length - 1);
+          let h = (this.hue + pct * 22) % 360;
+          let s = 72 + sin(pct * PI) * 12;
+          let b = 82 + sin(t * 1.1 + i) * 8;
+          
+          stroke(h, s, b, alpha * (0.7 + sin(pct * PI * 1.5) * 0.3));
+          curveVertex(p.x, p.y);
+        }
+        endShape();
+        
+        // Delicate secondary echo line (inner glow feel)
+        strokeWeight(thick * 0.35);
+        beginShape();
+        for (let i = 0; i < this.points.length; i++) {
+          let p = this.points[i];
+          let pct = i / (this.points.length - 1);
+          let h = (this.hue + 12) % 360;
+          stroke(h, 45, 95, alpha * 0.45);
+          curveVertex(p.x + sin(t + i) * 1.5, p.y + cos(t * 0.7 + i) * 1.2);
+        }
+        endShape();
+      }
+    }
+
+    function draw() {
+      if (paused) return;
+      
+      t = millis() * 0.001;
+      
+      // Rich dark velvety background with very subtle warmth
+      background(352, 12, 4.5);
+      
+      // Subtle textured underlayer (barely visible grain)
+      if (frameCount % 4 === 0) {
+        loadPixels();
+        for (let i = 0; i < pixels.length; i += 16) {
+          let x = (i / 4) % width;
+          let y = floor((i / 4) / width);
+          let n = noise(x * 0.008, y * 0.008, t * 0.03) * 6 - 3;
+          pixels[i] = constrain(pixels[i] + n, 0, 255);
+          pixels[i + 1] = constrain(pixels[i + 1] + n * 0.6, 0, 255);
+          pixels[i + 2] = constrain(pixels[i + 2] + n * 1.1, 0, 255);
+        }
+        updatePixels();
+      }
+      
+      // Fade the trail layer — longer, softer trails for emotional lingering
+      trail.noStroke();
+      trail.fill(352, 14, 3.5, 11);
+      trail.rect(0, 0, width, height);
+      
+      // Update & draw particles into the trail buffer
+      for (let p of particles) {
+        p.update();
+        p.display(trail);
+      }
+      
+      // Composite the beautiful particle trails
+      image(trail, 0, 0);
+      
+      // Expressive gestures — the calligraphic soul
+      for (let g of gestures) {
+        g.update();
+        g.display();
+      }
+      
+      // Central breathing pulse — the emotional core
+      // A few soft, overlapping organic shapes that expand and contract
+      push();
+      translate(width / 2, height / 2);
+      
+      let breath = sin(t * 0.7) * 0.5 + 0.5;
+      let pulse = sin(t * 1.15) * 0.5 + 0.5;
+      
+      noFill();
+      
+      // Outer soft halo — gentle breathing heart
+      stroke(355, 55, 75, 7 + breath * 5);
+      strokeWeight(7 + pulse * 4);
+      ellipse(0, 0, 160 + breath * 55, 145 + pulse * 42);
+      
+      // Inner warmer core
+      stroke(12, 68, 88, 14 + breath * 8);
+      strokeWeight(7 + pulse * 4);
+      ellipse(0, 0, 95 + breath * 35, 82 + pulse * 28);
+      
+      // Delicate inner ring
+      stroke(345, 72, 82, 22 + breath * 12);
+      strokeWeight(2.2);
+      ellipse(0, 0, 48 + pulse * 18, 42 + breath * 14);
+      pop();
+      
+      // Occasional new gesture — more emergent, less regular
+      if (random() < 0.0028 && gestures.length < NUM_GESTURES + 1) {
+        gestures.push(new ExpressiveGesture());
+      }
+      
+      // Clean up dead gestures
+      gestures = gestures.filter(g => g.life > 0);
+    }
+
+    function mousePressed() {
+      // Eclat — passionate burst of new life
+      let burstCount = floor(random(18, 32));
+      for (let i = 0; i < burstCount; i++) {
+        let p = new Particle(mouseX + random(-35, 35), mouseY + random(-35, 35));
+        p.vel = p5.Vector.random2D().mult(random(1.5, 4.2));
+        p.life = random(70, 115);
+        p.hueBase = random(340, 30);
+        particles.push(p);
+      }
+      
+      // Add a fresh expressive gesture born from the touch
+      if (random() < 0.85) {
+        let g = new ExpressiveGesture();
+        // Bias the new gesture toward the click location
+        for (let pt of g.points) {
+          pt.x = lerp(pt.x, mouseX, 0.6);
+          pt.y = lerp(pt.y, mouseY, 0.55);
+        }
+        gestures.push(g);
+      }
+      
+      // Trim excess particles to keep performance
+      if (particles.length > NUM_PARTICLES + 180) {
+        particles.splice(0, particles.length - NUM_PARTICLES - 80);
+      }
+    }
+
+    function keyPressed() {
+      if (key === 's' || key === 'S') {
+        saveCanvas('etreinte_expressive', 'png');
+      }
+      if (key === 'r' || key === 'R') {
+        // Full rebirth
+        seed = floor(random(99999));
+        randomSeed(seed);
+        noiseSeed(seed);
+        
+        particles = [];
+        for (let i = 0; i < NUM_PARTICLES; i++) {
+          particles.push(new Particle(random(width), random(height)));
+        }
+        
+        gestures = [];
+        for (let i = 0; i < NUM_GESTURES; i++) {
+          gestures.push(new ExpressiveGesture());
+        }
+        
+        trail.background(0, 0, 3);
+      }
+      if (key === ' ') {
+        paused = !paused;
+      }
+    }
+
+    function windowResized() {
+      resizeCanvas(windowWidth, windowHeight);
+      
+      // Recreate trail buffer at new size
+      let oldTrail = trail;
+      trail = createGraphics(width, height);
+      trail.colorMode(HSB, 360, 100, 100, 100);
+      trail.background(0, 0, 3);
+      
+      // Copy a bit of the old feel if possible (soft transition)
+      if (oldTrail) {
+        trail.image(oldTrail, 0, 0, width, height);
+      }
+      
+      // Respawn a few particles near edges if needed, but mostly let existing wrap
+      if (particles.length < NUM_PARTICLES * 0.6) {
+        for (let i = particles.length; i < NUM_PARTICLES; i++) {
+          particles.push(new Particle(random(width), random(height)));
+        }
+      }
+    }
+  </script>
+</body>
+</html>

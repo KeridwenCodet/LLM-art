@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Élan — souffle expressif</title>
+  <script src="./p5.min.js"></script>
+  <script>p5.disableFriendlyErrors = true;</script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #07060c;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #f3e6d8;
+    }
+    canvas { display: block; }
+    #hud {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 10;
+      pointer-events: none;
+      max-width: min(420px, 86vw);
+      opacity: 0.92;
+      text-shadow: 0 1px 14px rgba(0,0,0,0.75);
+    }
+    #hud h1 {
+      margin: 0 0 4px;
+      font-weight: 500;
+      font-size: 15px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #ffc9a8;
+    }
+    #hud p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: rgba(243, 230, 216, 0.72);
+    }
+    #hud kbd {
+      font-family: inherit;
+      font-size: 11px;
+      padding: 1px 6px;
+      border: 1px solid rgba(255,180,140,0.35);
+      border-radius: 4px;
+      color: #ffb48a;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <h1>Élan</h1>
+    <p>Un souffle entre deux cœurs. Bouge · clic = pulse · <kbd>R</kbd> reseed · <kbd>S</kbd> capture · <kbd>espace</kbd> pause</p>
+  </div>
+<script>
+// ÉLAN — intimate heat, living current between two poles
+// curl flow + dual attractors + cardiac pulse + mouse emotion
+
+const CONFIG = {
+  seed: 47291,
+  count: 2800,
+  noiseScale: 0.00185,
+  curlStrength: 0.58,
+  maxSpeed: 1.7,
+  fade: 7,
+  pulsePeriod: 2.85,
+  attractorStrength: 2600,
+  mouseStrength: 3200,
+  paused: false,
+};
+
+const PALETTE = [
+  [12, 78, 100],
+  [22, 88, 100],
+  [32, 80, 100],
+  [342, 72, 100],
+  [318, 58, 96],
+  [48, 70, 100],
+];
+
+let particles = [];
+let trail;
+let bloom;
+let t0;
+let pulseBurst = 0;
+let attractors = [];
+let w, h;
+
+function setup() {
+  pixelDensity(1);
+  w = windowWidth;
+  h = windowHeight;
+  createCanvas(w, h);
+  colorMode(HSB, 360, 100, 100, 100);
+  randomSeed(CONFIG.seed);
+  noiseSeed(CONFIG.seed);
+  noiseDetail(4, 0.5);
+
+  trail = createGraphics(w, h);
+  trail.colorMode(HSB, 360, 100, 100, 100);
+  trail.background(255, 35, 4);
+
+  bloom = createGraphics(Math.max(1, Math.floor(w / 4)), Math.max(1, Math.floor(h / 4)));
+  bloom.colorMode(HSB, 360, 100, 100, 100);
+
+  t0 = millis();
+  initAttractors();
+  initParticles();
+
+  // Dense first frame: preroll with fade so trails settle bright
+  for (let i = 0; i < 140; i++) {
+    stepParticles(1 / 60, true);
+  }
+}
+
+function initAttractors() {
+  attractors = [
+    { pos: createVector(w * 0.38, h * 0.52) },
+    { pos: createVector(w * 0.62, h * 0.48) },
+  ];
+}
+
+function initParticles() {
+  particles = [];
+  for (let i = 0; i < CONFIG.count; i++) {
+    particles.push(spawnParticle(true));
+  }
+}
+
+function spawnParticle(anywhere) {
+  const pal = PALETTE[(Math.random() * PALETTE.length) | 0];
+  // seeded random for visuals
+  const t = random();
+  let x = lerp(w * 0.18, w * 0.82, t) + randomGaussian(0, w * 0.1);
+  let y = lerp(h * 0.66, h * 0.34, t) + randomGaussian(0, h * 0.14);
+  if (!anywhere) {
+    x = random(w);
+    y = random(h);
+  }
+  x = constrain(x, 0, w);
+  y = constrain(y, 0, h);
+  return {
+    pos: createVector(x, y),
+    prev: createVector(x, y),
+    vel: createVector(0, 0),
+    life: random(0.55, 1),
+    decay: random(0.00025, 0.00085),
+    hue: pal[0] + random(-10, 10),
+    sat: pal[1] + random(-12, 8),
+    bri: pal[2],
+    weight: random(0.7, 2.2),
+    spark: random() < 0.12,
+  };
+}
+
+function curlNoise(x, y, z) {
+  const eps = 0.9;
+  const s = CONFIG.noiseScale;
+  const n1 = noise((x + eps) * s, y * s, z);
+  const n2 = noise((x - eps) * s, y * s, z);
+  const n3 = noise(x * s, (y + eps) * s, z);
+  const n4 = noise(x * s, (y - eps) * s, z);
+  return createVector((n3 - n4) / (2 * eps), -(n1 - n2) / (2 * eps));
+}
+
+function heartbeat(seconds) {
+  const p = CONFIG.pulsePeriod;
+  const u = (seconds % p) / p;
+  const b1 = Math.exp(-Math.pow((u - 0.12) * 18, 2));
+  const b2 = Math.exp(-Math.pow((u - 0.28) * 22, 2)) * 0.55;
+  return b1 + b2;
+}
+
+function stepParticles(dt, preroll) {
+  const seconds = (millis() - t0) / 1000;
+  const beat = heartbeat(seconds);
+  const breath = 0.5 + 0.5 * Math.sin(seconds * 0.35);
+  const z = seconds * 0.04 + beat * 0.1;
+  pulseBurst = Math.max(0, pulseBurst - dt * 1.5);
+
+  const approach = 0.014 + beat * 0.05 + pulseBurst * 0.06;
+  attractors[0].pos.x = w * (0.38 - approach * 0.4) + Math.sin(seconds * 0.22) * w * 0.028;
+  attractors[0].pos.y = h * 0.52 + Math.cos(seconds * 0.17) * h * 0.038;
+  attractors[1].pos.x = w * (0.62 + approach * 0.4) + Math.sin(seconds * 0.19 + 1.2) * w * 0.028;
+  attractors[1].pos.y = h * 0.48 + Math.cos(seconds * 0.21 + 0.7) * h * 0.038;
+
+  // Fade trails (RGB black fade in HSB night)
+  trail.blendMode(BLEND);
+  trail.noStroke();
+  trail.fill(255, 35, 4, CONFIG.fade);
+  trail.rect(0, 0, w, h);
+
+  const mouseIn = !preroll && mouseX >= 0 && mouseY >= 0 && mouseX <= w && mouseY <= h;
+  const mx = mouseX;
+  const my = mouseY;
+
+  trail.blendMode(ADD);
+
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    p.prev.set(p.pos);
+
+    const curl = curlNoise(p.pos.x, p.pos.y, z);
+    curl.mult(CONFIG.curlStrength * (0.7 + breath * 0.55 + beat * 1.05));
+
+    const force = createVector(0, 0);
+    for (let a = 0; a < attractors.length; a++) {
+      const att = attractors[a];
+      const f = p5.Vector.sub(att.pos, p.pos);
+      const d = constrain(f.mag(), 16, 480);
+      f.normalize();
+      const tang = createVector(-f.y, f.x).mult(0.42 * (a === 0 ? 1 : -1));
+      const mag = CONFIG.attractorStrength / (d * d);
+      force.add(p5.Vector.mult(f, mag));
+      force.add(p5.Vector.mult(tang, mag * 0.3));
+    }
+
+    if (mouseIn) {
+      const mf = createVector(mx - p.pos.x, my - p.pos.y);
+      const md = constrain(mf.mag(), 10, 400);
+      mf.normalize();
+      const mMag = CONFIG.mouseStrength / (md * md);
+      if (mouseIsPressed) mf.mult(-mMag * 1.55);
+      else mf.mult(mMag * 0.6);
+      force.add(mf);
+    }
+
+    if (pulseBurst > 0.01) {
+      const mid = p5.Vector.lerp(attractors[0].pos, attractors[1].pos, 0.5);
+      const bf = p5.Vector.sub(p.pos, mid);
+      const bd = constrain(bf.mag(), 8, 520);
+      bf.setMag(pulseBurst * 12000 / (bd * bd));
+      force.add(bf);
+    }
+
+    p.vel.add(curl);
+    p.vel.add(force);
+    p.vel.mult(0.96);
+    p.vel.limit(CONFIG.maxSpeed * (0.8 + beat * 0.7 + (p.spark ? 0.45 : 0)));
+    p.pos.add(p.vel);
+
+    let wrapped = false;
+    if (p.pos.x < 0) { p.pos.x += w; wrapped = true; }
+    else if (p.pos.x > w) { p.pos.x -= w; wrapped = true; }
+    if (p.pos.y < 0) { p.pos.y += h; wrapped = true; }
+    else if (p.pos.y > h) { p.pos.y -= h; wrapped = true; }
+    if (wrapped) p.prev.set(p.pos);
+
+    p.life -= p.decay * (0.65 + beat * 0.55);
+    if (p.life <= 0) {
+      particles[i] = spawnParticle(true);
+      continue;
+    }
+
+    const dx = p.pos.x - p.prev.x;
+    const dy = p.pos.y - p.prev.y;
+    if (dx * dx + dy * dy > 36 * 36) continue;
+
+    // High stroke alpha so trails survive fade (skill: trails dimmer than expected)
+    const alpha = Math.min(100, p.life * (p.spark ? 100 : 78) * (0.75 + beat * 0.55));
+    const ww = p.weight * (0.85 + beat * 1.1 + pulseBurst * 0.9);
+    trail.stroke(p.hue, p.sat, p.bri, alpha);
+    trail.strokeWeight(ww);
+    trail.line(p.prev.x, p.prev.y, p.pos.x, p.pos.y);
+
+    if (p.spark) {
+      trail.noStroke();
+      trail.fill(p.hue, Math.min(100, p.sat + 15), 100, alpha * 0.7);
+      trail.circle(p.pos.x, p.pos.y, 2.2 + beat * 3.2 + pulseBurst * 2);
+    }
+  }
+
+  trail.blendMode(BLEND);
+}
+
+function draw() {
+  if (CONFIG.paused) {
+    image(trail, 0, 0);
+    drawPolesOverlay();
+    drawVignette();
+    return;
+  }
+
+  stepParticles(deltaTime / 1000, false);
+
+  background(255, 35, 4);
+  image(trail, 0, 0);
+
+  // Bloom glow
+  bloom.clear();
+  bloom.image(trail, 0, 0, bloom.width, bloom.height);
+  bloom.filter(BLUR, 4);
+  blendMode(ADD);
+  tint(20, 55, 100, 42);
+  image(bloom, 0, 0, w, h);
+  // second softer bloom
+  tint(340, 40, 100, 22);
+  image(bloom, 0, 0, w, h);
+  noTint();
+  blendMode(BLEND);
+
+  drawPolesOverlay();
+  drawVignette();
+}
+
+function drawPolesOverlay() {
+  const seconds = (millis() - t0) / 1000;
+  const beat = heartbeat(seconds);
+  noStroke();
+  blendMode(ADD);
+  for (let i = 0; i < attractors.length; i++) {
+    const a = attractors[i];
+    const r = 8 + beat * 14 + pulseBurst * 16;
+    const h0 = i === 0 ? 22 : 340;
+    fill(h0, 70, 100, 10 + beat * 16);
+    circle(a.pos.x, a.pos.y, r * 7);
+    fill(h0, 60, 100, 18 + beat * 22);
+    circle(a.pos.x, a.pos.y, r * 3.2);
+    fill(48, 50, 100, 40 + beat * 45);
+    circle(a.pos.x, a.pos.y, r * 0.7);
+  }
+
+  const a0 = attractors[0].pos;
+  const a1 = attractors[1].pos;
+  const mid = p5.Vector.lerp(a0, a1, 0.5);
+  const wobble = Math.sin(seconds * 1.4) * 14 * (0.35 + beat);
+  stroke(18, 55, 100, 14 + beat * 28);
+  strokeWeight(1.2 + beat * 2);
+  noFill();
+  beginShape();
+  curveVertex(a0.x, a0.y);
+  curveVertex(a0.x, a0.y);
+  curveVertex(mid.x, mid.y + wobble);
+  curveVertex(a1.x, a1.y);
+  curveVertex(a1.x, a1.y);
+  endShape();
+  blendMode(BLEND);
+}
+
+function drawVignette() {
+  noStroke();
+  const cx = w / 2;
+  const cy = h / 2;
+  const maxR = Math.sqrt(cx * cx + cy * cy);
+  for (let i = 0; i < 5; i++) {
+    const t = i / 4;
+    fill(255, 40, 2, 3 + t * 9);
+    circle(cx, cy, maxR * (0.7 + t * 0.55) * 2);
+  }
+}
+
+function mousePressed() {
+  pulseBurst = Math.min(1.5, pulseBurst + 1.05);
+}
+
+function keyPressed() {
+  if (key === ' ' || key === 'p' || key === 'P') {
+    CONFIG.paused = !CONFIG.paused;
+  } else if (key === 'r' || key === 'R') {
+    CONFIG.seed = (Math.random() * 99999) | 0;
+    randomSeed(CONFIG.seed);
+    noiseSeed(CONFIG.seed);
+    t0 = millis();
+    pulseBurst = 0;
+    trail.blendMode(BLEND);
+    trail.background(255, 35, 4);
+    initAttractors();
+    initParticles();
+    for (let i = 0; i < 140; i++) stepParticles(1 / 60, true);
+  } else if (key === 's' || key === 'S') {
+    saveCanvas('elan-' + CONFIG.seed, 'png');
+  }
+}
+
+function windowResized() {
+  w = windowWidth;
+  h = windowHeight;
+  resizeCanvas(w, h);
+  const old = trail.get();
+  trail = createGraphics(w, h);
+  trail.colorMode(HSB, 360, 100, 100, 100);
+  trail.background(255, 35, 4);
+  trail.image(old, 0, 0, w, h);
+  bloom = createGraphics(Math.max(1, Math.floor(w / 4)), Math.max(1, Math.floor(h / 4)));
+  bloom.colorMode(HSB, 360, 100, 100, 100);
+  initAttractors();
+}
+
+window.getState = function () {
+  return {
+    seed: CONFIG.seed,
+    particles: particles.length,
+    paused: CONFIG.paused,
+    pulseBurst,
+    frame: typeof frameCount !== 'undefined' ? frameCount : 0,
+  };
+};
+window.pulseAt = function () { pulseBurst = 1.2; };
+window.togglePause = function () { CONFIG.paused = !CONFIG.paused; };
+</script>
+</body>
+</html>

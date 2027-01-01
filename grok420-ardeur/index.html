@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ardeur — Grok 4.20 · LLM Art</title>
+  <meta name="description" content="Ardeur, by Grok 4.20: its first and last versions, and the version repaired by Grok 4.7, with the text of the work in French and English.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/still.css">
+
+  <!--
+    Presentation page written for the gallery.
+    first-version.html is the file Grok 4.20 wrote first, unchanged.
+    ardeur-expressif.html is its last version, rebuilt from the edits recorded
+    in the session: a rewind in Hermes had put the file back to its first
+    state, and the three edits made after it apply line for line to that
+    first version.
+    repaired-by-grok47.html is the file kept on the person's disk: the first
+    version, with the two edits Grok 4.7 made to it in another session.
+  -->
+
+  <style>
+    main.wide {
+      display: block;
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      padding: 72px 16px 64px;
+    }
+
+    .work {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border: 0;
+      border-radius: 12px;
+      background: #0d0306;
+    }
+
+    @media (max-width: 760px) {
+      .work { aspect-ratio: 3 / 4; height: auto; }
+    }
+
+    .versions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px 24px;
+      margin-top: 20px;
+      font-size: 0.75rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .versions button {
+      padding: 6px 0 4px;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      background: none;
+      color: var(--muted);
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      cursor: pointer;
+    }
+
+    .versions button:hover { color: var(--text); }
+
+    .versions button[aria-pressed="true"] {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    .open { margin: 14px 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--faint); text-align: center; }
+    .open a { color: var(--muted); }
+
+    .poems {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(32px, 6vw, 80px);
+      margin-top: 56px;
+    }
+
+    @media (max-width: 760px) {
+      .poems { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .poems h1 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); }
+
+    .poems p:not(.lang) {
+      margin: 0 0 1em;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+      line-height: 1.5;
+    }
+
+    .poems .lang {
+      margin: 0 0 14px;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    main.wide .cartel { max-width: 40em; margin-top: 56px; }
+    main.wide .cartel a { color: inherit; }
+  </style>
+</head>
+
+<body>
+
+  <a class="back" href="../lab/#ardeur">← Laboratory</a>
+
+  <main class="wide">
+    <iframe id="work" class="work" src="repaired-by-grok47.html" title="Ardeur — Grok 4.20"></iframe>
+
+    <div class="versions" role="group" aria-label="Version">
+      <button type="button" data-v="repaired" aria-pressed="true">Repaired by Grok 4.7</button>
+      <button type="button" data-v="last" aria-pressed="false">Grok 4.20, last version</button>
+      <button type="button" data-v="first" aria-pressed="false">Grok 4.20, first version</button>
+    </div>
+
+    <p class="open">Move the mouse slowly: the particles are drawn to it · click to release sparks · R start again · S save · <a id="alone" href="repaired-by-grok47.html">Open this version on its own page</a></p>
+
+    <div class="poems">
+      <section lang="fr">
+        <p class="lang" lang="en">The text in the work</p>
+        <h1>Ardeur</h1>
+        <p>EXPRESSIF</p>
+        <p>Bouge ta souris lentement — sens la gravité du désir<br>Clique pour libérer des étincelles de passion 😘</p>
+      </section>
+
+      <section>
+        <p class="lang">English translation: Claude Opus 5.5, for the gallery</p>
+        <h1>Ardour</h1>
+        <p>EXPRESSIVE</p>
+        <p>Move your mouse slowly — feel the gravity of desire<br>Click to set free sparks of passion 😘</p>
+      </section>
+    </div>
+
+    <div class="cartel">
+      <div class="model">Grok 4.20</div>
+      <div>p5.js · November 2026 · Hermes Agent</div>
+      <div class="small" data-v="repaired">The first version, repaired by Grok 4.7 at the person’s request in a separate session: when a particle leaves the canvas and comes back on the other side, its trail no longer draws a line across the whole canvas. This is the file the person kept. <a href="conversation.md">Grok 4.20’s conversation</a> and <a href="../notes/grok-hermes-regisseur.md">Grok 4.7’s</a> are archived.</div>
+      <div class="small" data-v="last" hidden>Grok 4.20’s last version, after several attempts at removing the lines. It made the flow more turbulent and removed the links between particles; the long straight lines, whose cause it never found, remained. Rebuilt from the edits recorded in the session. <a href="conversation.md">The conversation</a> is archived.</div>
+      <div class="small" data-v="first" hidden>Grok 4.20’s first version, as it wrote it. <a href="conversation.md">The conversation</a> is archived.</div>
+    </div>
+  </main>
+
+  <script>
+    const FILES = { repaired: "repaired-by-grok47.html", last: "ardeur-expressif.html", first: "first-version.html" };
+    const frame = document.getElementById("work");
+    const alone = document.getElementById("alone");
+    const buttons = document.querySelectorAll(".versions button");
+    const notes = document.querySelectorAll(".cartel .small[data-v]");
+
+    function show(v) {
+      if (!FILES[v]) v = "repaired";
+      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === v)); });
+      notes.forEach(function (n) { n.hidden = n.dataset.v !== v; });
+      if (frame.getAttribute("src") !== FILES[v]) frame.setAttribute("src", FILES[v]);
+      alone.href = FILES[v];
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        history.replaceState(null, "", "#" + b.dataset.v);
+        show(b.dataset.v);
+      });
+    });
+
+    show(location.hash.slice(1));
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>presque</title>
+<style>
+  @font-face {
+    font-family: "Breath";
+    src: url("fonts/CormorantGaramond-Italic.ttf") format("truetype");
+    font-weight: 300 700;
+    font-style: italic;
+    font-display: block;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #120b09;
+    overflow: hidden;
+    color: #f4e7d4;
+  }
+  #stage {
+    position: relative;
+    width: 100%;
+    background: #120b09;
+    overflow: hidden;
+    touch-action: none;
+  }
+  #flow {
+    width: 100%;
+    height: 100vh;
+    min-height: 640px;
+  }
+  #hud, #next {
+    font-family: Breath, "Palatino Linotype", Palatino, Georgia, serif;
+    font-style: italic;
+    font-weight: 450;
+  }
+  #hud {
+    position: absolute;
+    z-index: 5;
+    left: 22px;
+    bottom: 18px;
+    max-width: 62%;
+    pointer-events: none;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+  }
+  #hud .mark {
+    font-size: 22px;
+    line-height: 1;
+    color: rgba(244, 231, 212, 0.72);
+    margin-bottom: 7px;
+  }
+  #hud .whisper {
+    font-size: 15px;
+    line-height: 1.4;
+    color: rgba(244, 231, 212, 0.42);
+  }
+  #next {
+    position: absolute;
+    z-index: 5;
+    right: 14px;
+    bottom: 12px;
+    min-height: 44px;
+    min-width: 44px;
+    max-width: 48%;
+    padding: 10px 8px;
+    border: 0;
+    background: transparent;
+    color: rgba(244, 231, 212, 0.40);
+    font-size: 16px;
+    text-align: right;
+    cursor: pointer;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+  }
+  #next:hover { color: rgba(244, 231, 212, 0.82); }
+  #next:focus-visible {
+    outline: 1px solid rgba(244, 231, 212, 0.55);
+    outline-offset: 3px;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  @media (max-width: 640px) {
+    #hud { left: 14px; bottom: 14px; }
+    #hud .mark { font-size: 18px; }
+    #hud .whisper { font-size: 13px; }
+    #next { font-size: 14px; right: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #hud .whisper { color: rgba(244, 231, 212, 0.62); }
+  }
+</style>
+<script src="./p5.min.js"></script>
+<script>p5.disableFriendlyErrors = true;</script>
+</head>
+<body>
+  <div id="stage">
+    <div id="flow" aria-hidden="true"></div>
+    <p class="sr">Une vitre, la nuit. Des phrases en français se déposent comme de la buée si l'on reste immobile. Un geste les efface. Un clic en amène une autre.</p>
+    <div id="hud">
+      <div class="mark">presque</div>
+      <div class="whisper">reste — les mots se déposent<br>bouge, et ils s'effacent</div>
+    </div>
+    <button id="next" type="button">une autre phrase</button>
+  </div>
+<script>
+/* presque — breath on the inside of a night window.
+   Stillness condenses a sentence. Gesture evaporates it. */
+
+const CONFIG = { seed: 1107 };
+const PHRASES = [
+  { main: "je voulais te le dire", aside: "pas comme ça" },
+  { main: "reste un peu", aside: "le temps de finir" },
+  { main: "c'est presque ça", aside: "presque suffit" },
+  { main: "trop près", aside: "ou pas assez" },
+  { main: "la phrase s'enfuit", aside: "rattrape-la" },
+  { main: "écoute quand même", aside: "même sans les mots" },
+  { main: "je n'ai pas fini", aside: "laisse-moi" }
+];
+const PHASES = [
+  { name: "arrive", dur: 150 },
+  { name: "speak", dur: 340 },
+  { name: "aside", dur: 230 },
+  { name: "hold", dur: 300 },
+  { name: "leave", dur: 100 }
+];
+const CYCLE = PHASES.reduce((s, p) => s + p.dur, 0);
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const errors = [];
+
+let bgLayer, trailLayer, condLayer;
+let threads = [];
+let souffles = [];
+let streaks = [];
+let mainPts = [];
+let asidePts = [];
+let endPt = null;
+let phraseIndex = 0;
+let phaseName = "arrive";
+let phaseFrame = 0;
+let clock = 0;
+let moist = 0.12;
+let asideMoist = 0;
+let booted = false;
+let paused = false;
+let disturbed = 0;
+let lastW = 0;
+let lastH = 0;
+let pointer = { x: -999, y: -999, speed: 0 };
+let pointerSeen = false;
+let pointerLive = false;
+let wounds = [];
+
+function stageSize() {
+  const s = document.getElementById("stage");
+  return {
+    w: Math.max(320, s.clientWidth || window.innerWidth || 960),
+    h: Math.max(480, s.clientHeight || window.innerHeight || 640)
+  };
+}
+
+function hash(x, y) {
+  const n = Math.sin(x * 127.1 + y * 311.7 + CONFIG.seed * 0.017) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function pigment(x, y) {
+  const h = hash(x * 0.37, y * 0.41);
+  if (h > 0.945) return [156, 74, 96];
+  if (h > 0.64) return [198, 146, 102];
+  return [220, 200, 178];
+}
+
+function layout() {
+  const narrow = width < 720;
+  return {
+    narrow,
+    mullion: narrow ? width * 0.075 : width * 0.27,
+    textCx: narrow ? width * 0.54 : width * 0.63,
+    textMax: narrow ? width * 0.84 : width * 0.54,
+    lampX: narrow ? width * 0.56 : width * 0.64,
+    lampY: height * 0.46
+  };
+}
+
+function setup() {
+  pixelDensity(1);
+  const sz = stageSize();
+  const cnv = createCanvas(sz.w, sz.h);
+  const stage = document.getElementById("stage");
+  cnv.parent(stage);
+  cnv.style("position", "absolute");
+  cnv.style("left", "0");
+  cnv.style("top", "0");
+  cnv.style("z-index", "0");
+  cnv.style("display", "block");
+  cnv.elt.setAttribute("aria-label", "presque — de la buée sur une vitre, la nuit");
+  colorMode(RGB, 255, 255, 255, 255);
+  frameRate(60);
+  noLoop();
+  const boot = () => {
+    if (booted) return;
+    rebuild(CONFIG.seed, true);
+    if (!reduceMotion) loop();
+    else redraw();
+  };
+  document.fonts.load("italic 500 96px Breath").then(() => document.fonts.ready).then(boot).catch((err) => {
+    errors.push(String(err));
+    boot();
+  });
+  setTimeout(boot, 2800);
+}
+
+function rebuild(seed, force) {
+  const sz = stageSize();
+  if (!force && booted && sz.w === lastW && sz.h === lastH) return;
+  CONFIG.seed = seed;
+  randomSeed(seed);
+  noiseSeed(seed);
+  noiseDetail(4, 0.5);
+  resizeCanvas(sz.w, sz.h);
+  pixelDensity(1);
+  lastW = sz.w;
+  lastH = sz.h;
+  if (bgLayer) bgLayer.remove();
+  if (trailLayer) trailLayer.remove();
+  if (condLayer) condLayer.remove();
+  bgLayer = createGraphics(sz.w, sz.h);
+  trailLayer = createGraphics(sz.w, sz.h);
+  condLayer = createGraphics(sz.w, sz.h);
+  for (const g of [bgLayer, trailLayer, condLayer]) {
+    g.pixelDensity(1);
+    g.colorMode(RGB, 255, 255, 255, 255);
+  }
+  bakeBackground();
+  condLayer.background(0);
+  trailLayer.clear();
+  sampleMasks();
+  initEntities();
+  phaseFrame = 0;
+  clock = 0;
+  moist = 0.1;
+  asideMoist = 0;
+  disturbed = 0;
+  wounds = [];
+  phaseName = "arrive";
+  const steps = reduceMotion ? 780 : 270;
+  for (let i = 0; i < steps; i++) stepLive(true);
+  paintTrails();
+  booted = true;
+  if (mainPts.length < 80) errors.push("mask thin: " + mainPts.length);
+}
+
+function bakeBackground() {
+  const L = layout();
+  const ctx = bgLayer.drawingContext;
+  ctx.fillStyle = "#120b09";
+  ctx.fillRect(0, 0, width, height);
+
+  const win = ctx.createLinearGradient(0, 0, L.mullion + width * 0.12, 0);
+  win.addColorStop(0, "rgba(12, 26, 30, 0.92)");
+  win.addColorStop(0.78, "rgba(12, 24, 28, 0.38)");
+  win.addColorStop(1, "rgba(12, 24, 28, 0)");
+  ctx.fillStyle = win;
+  ctx.fillRect(0, 0, width, height);
+
+  const lamp = ctx.createRadialGradient(L.lampX, L.lampY, 12, L.lampX, L.lampY, width * 0.46);
+  lamp.addColorStop(0, "rgba(104, 64, 38, 0.50)");
+  lamp.addColorStop(0.42, "rgba(54, 28, 18, 0.26)");
+  lamp.addColorStop(1, "rgba(18, 11, 9, 0)");
+  ctx.fillStyle = lamp;
+  ctx.fillRect(0, 0, width, height);
+
+  const bruise = ctx.createRadialGradient(width * 0.82, height * 0.74, 8, width * 0.82, height * 0.74, width * 0.30);
+  bruise.addColorStop(0, "rgba(96, 34, 54, 0.20)");
+  bruise.addColorStop(1, "rgba(96, 34, 54, 0)");
+  ctx.fillStyle = bruise;
+  ctx.fillRect(0, 0, width, height);
+
+  randomSeed(CONFIG.seed + 3);
+  for (let i = 0; i < 7; i++) {
+    const x = random(width * 0.04, L.mullion * 0.86);
+    const y = random(height * 0.12, height * 0.82);
+    const warm = i === 2;
+    const r = warm ? random(10, 16) : random(2.2, 5.5);
+    const col = warm ? "rgba(206, 168, 118, 0.72)" : "rgba(126, 168, 164, 0.55)";
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
+    g.addColorStop(0, col);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const smear = ctx.createLinearGradient(0, height * 0.58, L.mullion, height * 0.58);
+  smear.addColorStop(0, "rgba(150, 186, 182, 0)");
+  smear.addColorStop(0.35, "rgba(150, 186, 182, 0.10)");
+  smear.addColorStop(1, "rgba(150, 186, 182, 0)");
+  ctx.fillStyle = smear;
+  ctx.fillRect(0, height * 0.575, L.mullion, 2);
+
+  ctx.fillStyle = "rgba(8, 5, 4, 0.62)";
+  ctx.fillRect(L.mullion, 0, L.narrow ? 7 : 13, height);
+  ctx.fillStyle = "rgba(92, 68, 52, 0.28)";
+  ctx.fillRect(L.mullion + (L.narrow ? 7 : 13), 0, 1, height);
+
+  bgLayer.loadPixels();
+  const pix = bgLayer.pixels;
+  const cx = L.lampX;
+  const cy = L.lampY;
+  const maxD = Math.hypot(width, height) * 0.68;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = 4 * (y * width + x);
+      const n = (hash(x, y) - 0.5) * 16;
+      let r = pix[i] + n * 1.05;
+      let g = pix[i + 1] + n * 0.82;
+      let b = pix[i + 2] + n * 0.62;
+      const d = Math.hypot(x - cx, y - cy) / maxD;
+      const t = Math.min(1, Math.max(0, (d - 0.52) / 0.55));
+      const vig = 1 - (t * t * (3 - 2 * t)) * 0.58;
+      pix[i] = Math.max(0, Math.min(255, r * vig));
+      pix[i + 1] = Math.max(0, Math.min(255, g * vig));
+      pix[i + 2] = Math.max(0, Math.min(255, b * vig));
+      pix[i + 3] = 255;
+    }
+  }
+  bgLayer.updatePixels();
+  randomSeed(CONFIG.seed);
+}
+
+function sampleLine(str, size, cx, cy, maxW, opts) {
+  opts = opts || {};
+  const weight = opts.weight || 500;
+  const step = opts.step || 2;
+  const thresh = opts.thresh == null ? 140 : opts.thresh;
+  const keep = opts.keep == null ? 0.85 : opts.keep;
+  const g = createGraphics(width, height);
+  g.pixelDensity(1);
+  g.background(0);
+  const ctx = g.drawingContext;
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  let s = size;
+  const widthOf = (sz) => {
+    ctx.font = "italic " + weight + " " + sz + "px Breath";
+    return ctx.measureText(str).width;
+  };
+  while (widthOf(s) > maxW && s > 16) s *= 0.94;
+  ctx.font = "italic " + weight + " " + s + "px Breath";
+  const tw = ctx.measureText(str).width;
+  const x0 = cx - tw / 2;
+  ctx.fillText(str, x0, cy);
+  if (opts.thicken) {
+    ctx.fillText(str, x0 + 0.65, cy);
+    ctx.fillText(str, x0, cy + 0.55);
+  }
+  g.loadPixels();
+  const pts = [];
+  for (let y = 0; y < height; y += step) {
+    for (let x = 0; x < width; x += step) {
+      const i = 4 * (y * width + x);
+      if (g.pixels[i] > thresh && hash(x, y) > 1 - keep) {
+        pts.push({ x: x, y: y });
+        if (opts.dilate) {
+          pts.push({ x: x + 1, y: y });
+          pts.push({ x: x - 1, y: y });
+          pts.push({ x: x, y: y + 1 });
+        }
+      }
+    }
+  }
+  g.remove();
+  return { pts: pts, size: s };
+}
+
+function sampleMasks() {
+  const L = layout();
+  const phrase = PHRASES[phraseIndex];
+  const start = Math.min(width, height) * (L.narrow ? 0.105 : 0.092);
+  let base = height * 0.50;
+  const main = sampleLine(phrase.main, start, L.textCx, base, L.textMax);
+  const asideGap = main.size * 0.82;
+  if (base + asideGap > height * 0.76) {
+    base = height * 0.76 - asideGap;
+  }
+  if (Math.abs(base - height * 0.50) > 1) {
+    gDiscard(main);
+    const again = sampleLine(phrase.main, start, L.textCx, base, L.textMax);
+    main.pts = again.pts;
+    main.size = again.size;
+  }
+  const aside = sampleLine(phrase.aside, main.size * 0.52, L.textCx, base + main.size * 0.9, L.textMax * 0.84, {
+    weight: 540,
+    step: 1,
+    thresh: 88,
+    keep: 0.9
+  });
+  mainPts = main.pts;
+  asidePts = aside.pts;
+  endPt = findEnd(mainPts);
+}
+
+function gDiscard() {}
+
+function findEnd(pts) {
+  if (!pts.length) return null;
+  let maxX = 0;
+  for (let i = 0; i < pts.length; i++) if (pts[i].x > maxX) maxX = pts[i].x;
+  const band = [];
+  for (let i = 0; i < pts.length; i++) if (pts[i].x > maxX - 10) band.push(pts[i]);
+  band.sort((a, b) => a.y - b.y);
+  return band[Math.floor(band.length / 2)] || pts[0];
+}
+
+function initEntities() {
+  const L = layout();
+  const n = Math.round(Math.min(520, Math.max(200, (width * height) / 2400)));
+  threads = [];
+  for (let i = 0; i < n; i++) {
+    const cold = random() < (L.narrow ? 0.12 : 0.2);
+    const x = cold ? random(L.mullion * 0.92) : random(L.mullion * 0.5, width * 0.98);
+    const y = random(height);
+    threads.push({
+      x: x, y: y, cold: cold,
+      glint: random() < 0.045,
+      phase: random(1000),
+      hist: [{ x: x, y: y }]
+    });
+  }
+  souffles = [];
+  const ns = L.narrow ? 5 : 8;
+  for (let i = 0; i < ns; i++) {
+    const x = random(L.mullion + 20, width * 0.94);
+    const y = random(height * 0.16, height * 0.84);
+    souffles.push({ x: x, y: y, phase: random(1000), hist: [{ x: x, y: y }] });
+  }
+  streaks = [];
+  const nr = L.narrow ? 16 : 34;
+  for (let i = 0; i < nr; i++) {
+    streaks.push({
+      x: random(4, Math.max(8, L.mullion - 8)),
+      y: random(height),
+      len: random(18, 70),
+      v: random(0.18, 0.55),
+      seed: random(100)
+    });
+  }
+}
+
+function curl(x, y, z) {
+  const e = 0.012;
+  const n1 = noise(x, y + e, z);
+  const n2 = noise(x, y - e, z);
+  const n3 = noise(x + e, y, z);
+  const n4 = noise(x - e, y, z);
+  return { x: (n1 - n2) / (2 * e), y: -(n3 - n4) / (2 * e) };
+}
+
+function updateEntities() {
+  const L = layout();
+  const z = clock * 0.004;
+  for (let i = 0; i < threads.length; i++) {
+    const t = threads[i];
+    const c = curl(t.x * 0.0016, t.y * 0.0016, z + t.phase * 0.001);
+    const sp = t.cold ? 0.42 : 0.62;
+    t.x += c.x * sp;
+    t.y += c.y * sp;
+    if (pointerLive) {
+      const dx = t.x - pointer.x;
+      const dy = t.y - pointer.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 150 * 150 && d2 > 4) {
+        const d = Math.sqrt(d2);
+        const f = (1 - d / 150) * (2.4 + pointer.speed * 0.08);
+        t.x += (dx / d) * f;
+        t.y += (dy / d) * f;
+      }
+    }
+    if (t.cold && t.x > L.mullion * 0.95) t.x -= 0.4;
+    if (t.x < 2) t.x = 2;
+    if (t.x > width - 2) t.x = width - 2;
+    if (t.y < 2) t.y = 2;
+    if (t.y > height - 2) t.y = height - 2;
+    const prev = t.hist[t.hist.length - 1];
+    const jx = t.x - prev.x;
+    const jy = t.y - prev.y;
+    if (jx * jx + jy * jy > 40 * 40) t.hist = [{ x: t.x, y: t.y }];
+    else t.hist.push({ x: t.x, y: t.y });
+    if (t.hist.length > 18) t.hist.shift();
+  }
+  for (let i = 0; i < souffles.length; i++) {
+    const s = souffles[i];
+    const c = curl(s.x * 0.00105, s.y * 0.00105, z * 0.7 + s.phase * 0.002);
+    s.x += c.x * 0.85;
+    s.y += c.y * 0.85;
+    s.x += (L.textCx - s.x) * 0.0035;
+    s.y += (height * 0.48 - s.y) * 0.0028;
+    if (s.x < L.mullion) s.x += 0.6;
+    if (s.x > width - 8) s.x -= 0.8;
+    if (s.y < 8) s.y = 8;
+    if (s.y > height - 8) s.y = height - 8;
+    const prev = s.hist[s.hist.length - 1];
+    const jx = s.x - prev.x;
+    const jy = s.y - prev.y;
+    if (jx * jx + jy * jy > 48 * 48) s.hist = [{ x: s.x, y: s.y }];
+    else s.hist.push({ x: s.x, y: s.y });
+    if (s.hist.length > 36) s.hist.shift();
+  }
+  for (let i = 0; i < streaks.length; i++) {
+    const s = streaks[i];
+    s.y += s.v;
+    s.x += (noise(s.seed, s.y * 0.01, clock * 0.002) - 0.5) * 0.35;
+    if (s.y - s.len > height) {
+      s.y = -10;
+      s.x = random(4, Math.max(8, L.mullion - 8));
+    }
+  }
+}
+
+function evaporate() {
+  const a = phaseName === "leave" ? 26 : 6;
+  condLayer.noStroke();
+  condLayer.fill(0, 0, 0, a);
+  condLayer.rect(0, 0, width, height);
+}
+
+function deposit() {
+  if (!mainPts.length) return;
+  condLayer.loadPixels();
+  const amount = Math.max(0, moist);
+  const nMain = Math.floor(900 + amount * 2200);
+  const k = 0.22 + amount * 0.38;
+  for (let i = 0; i < nMain; i++) {
+    const p = mainPts[Math.floor(random(mainPts.length))];
+    if (inWound(p.x, p.y)) continue;
+    stamp(p.x, p.y, pigment(p.x, p.y), k * (0.55 + hash(p.x + clock, p.y) * 0.7));
+    if (hash(p.x, p.y + 17) > 0.955) stamp(p.x, p.y + 3, pigment(p.x, p.y), k * 0.22);
+  }
+  if (asideMoist > 0.08 && asidePts.length) {
+    const nA = Math.floor(480 + asideMoist * 1400);
+    const ka = 0.26 + asideMoist * 0.32;
+    for (let i = 0; i < nA; i++) {
+      const p = asidePts[Math.floor(random(asidePts.length))];
+      if (inWound(p.x, p.y)) continue;
+      stamp(p.x, p.y, pigment(p.x, p.y + 8), ka);
+    }
+  }
+  for (let s = 0; s < souffles.length; s++) {
+    const sf = souffles[s];
+    for (let k2 = 0; k2 < 18; k2++) {
+      const p = mainPts[Math.floor(random(mainPts.length))];
+      const dx = p.x - sf.x;
+      const dy = p.y - sf.y;
+      if (dx * dx + dy * dy < 38 * 38) {
+        stamp(p.x, p.y, pigment(p.x, p.y), 0.55 * amount);
+        if (asideMoist > 0.35 && asidePts.length) {
+          const q = asidePts[Math.floor(random(asidePts.length))];
+          const qx = q.x - sf.x;
+          const qy = q.y - sf.y;
+          if (qx * qx + qy * qy < 46 * 46) stamp(q.x, q.y, pigment(q.x, q.y), 0.28 * asideMoist);
+        }
+      }
+    }
+  }
+  condLayer.updatePixels();
+}
+
+function stamp(x, y, rgb, k) {
+  x = x | 0;
+  y = y | 0;
+  if (k <= 0) return;
+  if (x < 1 || y < 1 || x >= width - 1 || y >= height - 1) return;
+  const pix = condLayer.pixels;
+  const w = width;
+  const apply = (px, py, kk) => {
+    const i = 4 * (py * w + px);
+    pix[i] = pix[i] + (rgb[0] - pix[i]) * kk;
+    pix[i + 1] = pix[i + 1] + (rgb[1] - pix[i + 1]) * kk;
+    pix[i + 2] = pix[i + 2] + (rgb[2] - pix[i + 2]) * kk;
+    pix[i + 3] = 255;
+  };
+  apply(x, y, k);
+  apply(x + 1, y, k * 0.38);
+  apply(x - 1, y, k * 0.38);
+  apply(x, y + 1, k * 0.42);
+  apply(x, y - 1, k * 0.26);
+}
+
+function inWound(x, y) {
+  for (let i = 0; i < wounds.length; i++) {
+    const w = wounds[i];
+    const dx = x - w.x;
+    const dy = y - w.y;
+    const rr = w.r * (0.45 + w.life / 160);
+    if (dx * dx + dy * dy < rr * rr) return true;
+  }
+  return false;
+}
+
+function addWound(x, y, r) {
+  wounds.push({ x: x, y: y, r: r, life: 78 });
+  if (wounds.length > 8) wounds.shift();
+}
+
+function applyWounds() {
+  for (let i = 0; i < wounds.length; i++) {
+    const w = wounds[i];
+    wipe(w.x, w.y, w.r * (0.55 + w.life / 170));
+    w.life--;
+  }
+  if (wounds.length) wounds = wounds.filter((w) => w.life > 0);
+}
+
+function wipe(x, y, r) {
+  condLayer.noStroke();
+  condLayer.fill(0, 0, 0, 70);
+  condLayer.circle(x, y, r * 2.4);
+  condLayer.fill(0, 0, 0, 150);
+  condLayer.circle(x, y, r * 1.3);
+  condLayer.fill(0, 0, 0, 220);
+  condLayer.circle(x, y, r * 0.62);
+}
+
+let settling = false;
+
+function settleOpening(targetFrame) {
+  sampleMasks();
+  condLayer.background(0);
+  wounds = [];
+  disturbed = 0;
+  pointer.speed = 0;
+  phaseFrame = targetFrame;
+  let acc = 0;
+  phaseName = "speak";
+  for (let i = 0; i < PHASES.length; i++) {
+    if (phaseFrame < acc + PHASES[i].dur) {
+      phaseName = PHASES[i].name;
+      break;
+    }
+    acc += PHASES[i].dur;
+  }
+  moist = phaseName === "arrive" ? 0.4 : 1;
+  asideMoist = (phaseName === "aside" || phaseName === "hold") ? 1 : 0;
+  const burst = asideMoist > 0 ? 46 : 32;
+  for (let i = 0; i < burst; i++) {
+    evaporate();
+    deposit();
+  }
+  paintTrails();
+  if (booted) composite();
+}
+
+function stepLive(preroll) {
+  clock++;
+  if (!preroll && disturbed > 0) {
+    disturbed--;
+    phaseFrame += 0.2;
+  } else {
+    phaseFrame++;
+  }
+  if (!settling && phaseFrame >= CYCLE) {
+    phraseIndex = (phraseIndex + 1) % PHRASES.length;
+    settleOpening(270);
+    return;
+  }
+  let acc = 0;
+  let u = 0;
+  phaseName = "speak";
+  for (let i = 0; i < PHASES.length; i++) {
+    if (phaseFrame < acc + PHASES[i].dur) {
+      phaseName = PHASES[i].name;
+      u = (phaseFrame - acc) / PHASES[i].dur;
+      break;
+    }
+    acc += PHASES[i].dur;
+  }
+  let target = 1;
+  if (phaseName === "arrive") target = 0.18 + 0.82 * u;
+  else if (phaseName === "leave") target = 1 - u * 0.94;
+  moist += (target - moist) * (preroll ? 0.12 : 0.045);
+  const asideTarget = (phaseName === "aside" || phaseName === "hold") ? 1 : 0;
+  asideMoist += (asideTarget - asideMoist) * (preroll ? 0.1 : 0.07);
+  updateEntities();
+  evaporate();
+  deposit();
+  applyWounds();
+  if (!preroll && pointerLive && pointer.speed > 7) {
+    addWound(pointer.x, pointer.y, 28 + Math.min(36, pointer.speed * 0.7));
+    moist *= 0.986;
+    disturbed = 55;
+  }
+  pointer.speed *= 0.86;
+}
+
+function paintTrails() {
+  trailLayer.clear();
+  for (let i = 0; i < streaks.length; i++) {
+    const s = streaks[i];
+    trailLayer.stroke(138, 176, 172, 62);
+    trailLayer.strokeWeight(0.85);
+    trailLayer.line(s.x, s.y, s.x + 0.6, s.y - s.len);
+  }
+  for (let i = 0; i < threads.length; i++) {
+    const t = threads[i];
+    const hist = t.hist;
+    for (let k = 1; k < hist.length; k++) {
+      const a = k / hist.length;
+      const p0 = hist[k - 1];
+      const p1 = hist[k];
+      const dx = p1.x - p0.x;
+      const dy = p1.y - p0.y;
+      if (dx * dx + dy * dy > 36 * 36) continue;
+      if (t.cold) trailLayer.stroke(150, 188, 184, 78 * a);
+      else if (t.glint) trailLayer.stroke(236, 220, 202, 168 * a);
+      else trailLayer.stroke(198, 128, 82, 108 * a);
+      trailLayer.strokeWeight(t.glint ? 1.35 : 0.78);
+      trailLayer.line(p0.x, p0.y, p1.x, p1.y);
+    }
+  }
+  trailLayer.noFill();
+  for (let i = 0; i < souffles.length; i++) {
+    const s = souffles[i];
+    if (s.hist.length < 3) continue;
+    trailLayer.stroke(232, 210, 186, 28);
+    trailLayer.strokeWeight(3.2);
+    trailLayer.beginShape();
+    const halo0 = s.hist[0];
+    trailLayer.curveVertex(halo0.x, halo0.y);
+    for (let k = 0; k < s.hist.length; k++) trailLayer.curveVertex(s.hist[k].x, s.hist[k].y);
+    const halo1 = s.hist[s.hist.length - 1];
+    trailLayer.curveVertex(halo1.x, halo1.y);
+    trailLayer.endShape();
+    trailLayer.stroke(236, 218, 196, 150);
+    trailLayer.strokeWeight(1.15);
+    trailLayer.beginShape();
+    const h0 = s.hist[0];
+    trailLayer.curveVertex(h0.x, h0.y);
+    for (let k = 0; k < s.hist.length; k++) {
+      const p0 = k > 0 ? s.hist[k - 1] : s.hist[0];
+      const p1 = s.hist[k];
+      const dx = p1.x - p0.x;
+      const dy = p1.y - p0.y;
+      if (dx * dx + dy * dy > 50 * 50) continue;
+      trailLayer.curveVertex(p1.x, p1.y);
+    }
+    const h1 = s.hist[s.hist.length - 1];
+    trailLayer.curveVertex(h1.x, h1.y);
+    trailLayer.endShape();
+  }
+}
+
+function drawCrossing() {
+  strokeWeight(0.75);
+  for (let i = 0; i < threads.length; i += 4) {
+    const t = threads[i];
+    if (t.cold || t.hist.length < 2) continue;
+    const a = t.hist[t.hist.length - 2];
+    const b = t.hist[t.hist.length - 1];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    if (dx * dx + dy * dy > 64 * 64) continue;
+    stroke(214, 168, 124, t.glint ? 110 : 52);
+    line(a.x, a.y, b.x, b.y);
+  }
+}
+
+function drawHesitation() {
+  if (!endPt || moist < 0.4) return;
+  const ang = clock * 0.045;
+  const x = endPt.x + 16 + Math.cos(ang) * 6.5;
+  const y = endPt.y - 6 + Math.sin(ang * 1.37) * 4.5;
+  noStroke();
+  fill(236, 220, 200, 36);
+  circle(x, y, 11);
+  fill(240, 226, 208, 200);
+  circle(x, y, 2.4);
+}
+
+function composite() {
+  blendMode(BLEND);
+  image(bgLayer, 0, 0);
+  image(trailLayer, 0, 0);
+  blendMode(SCREEN);
+  image(condLayer, 0, 0);
+  blendMode(BLEND);
+  drawCrossing();
+  drawHesitation();
+}
+
+function draw() {
+  if (!booted) return;
+  if (!paused && !reduceMotion) stepLive(false);
+  paintTrails();
+  composite();
+}
+
+function exhale(x, y) {
+  if (!booted) return;
+  if (x != null) {
+    for (let i = 0; i < threads.length; i++) {
+      const t = threads[i];
+      const dx = t.x - x;
+      const dy = t.y - y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 220 * 220 && d2 > 1) {
+        const d = Math.sqrt(d2);
+        t.x += (dx / d) * 16;
+        t.y += (dy / d) * 16;
+        t.hist = [{ x: t.x, y: t.y }];
+      }
+    }
+  }
+  phraseIndex = (phraseIndex + 1) % PHRASES.length;
+  settleOpening(reduceMotion ? 780 : 270);
+  if (reduceMotion) redraw();
+}
+
+function pulseAt(x, y) {
+  pointerLive = true;
+  pointerSeen = true;
+  pointer.x = x;
+  pointer.y = y;
+  pointer.speed = 36;
+  addWound(x, y, 92);
+  moist *= 0.35;
+  disturbed = 40;
+  for (let i = 0; i < threads.length; i++) {
+    const t = threads[i];
+    const dx = t.x - x;
+    const dy = t.y - y;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < 190 * 190 && d2 > 1) {
+      const d = Math.sqrt(d2);
+      t.x += (dx / d) * 18;
+      t.y += (dy / d) * 12;
+      t.hist.push({ x: t.x, y: t.y });
+      if (t.hist.length > 18) t.hist.shift();
+    }
+  }
+  applyWounds();
+  paintTrails();
+  composite();
+}
+
+function mouseMoved() {
+  if (mouseX < 0 || mouseY < 0 || mouseX > width || mouseY > height) return;
+  if (!pointerSeen) {
+    pointer.x = mouseX;
+    pointer.y = mouseY;
+    pointer.speed = 0;
+    pointerSeen = true;
+    pointerLive = true;
+    return;
+  }
+  const dx = mouseX - pointer.x;
+  const dy = mouseY - pointer.y;
+  pointer.speed = Math.sqrt(dx * dx + dy * dy);
+  pointer.x = mouseX;
+  pointer.y = mouseY;
+  pointerLive = true;
+}
+
+function mousePressed() {
+  if (mouseX < 0 || mouseY < 0 || mouseX > width || mouseY > height) return;
+  exhale(mouseX, mouseY);
+}
+
+function touchStarted() {
+  pointerSeen = true;
+  pointerLive = true;
+  pointer.x = mouseX;
+  pointer.y = mouseY;
+  return false;
+}
+
+function touchMoved() {
+  pointer.x = mouseX;
+  pointer.y = mouseY;
+  pointer.speed = 10;
+  pointerLive = true;
+  return false;
+}
+
+function keyPressed() {
+  if (key === " ") { paused = !paused; return false; }
+  if (key === "s" || key === "S") { saveCanvas("presque", "png"); return false; }
+  if (key === "n" || key === "N") { exhale(width * 0.62, height * 0.48); return false; }
+  if (key === "r" || key === "R") { rebuild(Math.floor(random(1, 99999)), true); return false; }
+}
+
+let resizeTimer = null;
+function windowResized() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (!booted) return;
+    rebuild(CONFIG.seed, true);
+  }, 180);
+}
+
+document.getElementById("next").addEventListener("click", (ev) => {
+  ev.stopPropagation();
+  ev.preventDefault();
+  exhale(width * 0.63, height * 0.48);
+});
+
+window.__ART = {
+  get state() { return phaseName; },
+  get frame() { return frameCount; },
+  get sim() { return phaseFrame; },
+  get fps() { return frameRate(); },
+  get settled() { return booted && mainPts.length > 80; },
+  get particles() { return threads.length; },
+  get phrase() { return PHRASES[phraseIndex].main; },
+  get mask() { return mainPts.length; },
+  get aside() { return asidePts.length; },
+  get moist() { return moist; },
+  get errors() { return errors.slice(); },
+  get font() { return document.fonts.check("italic 500 64px Breath"); },
+  pulseAt: pulseAt,
+  reseed(n) { rebuild(n, true); },
+  togglePause() { paused = !paused; },
+  nextPhrase() { exhale(width * 0.63, height * 0.48); },
+  revealAside() {
+    phaseFrame = 150 + 340 + 100;
+    phaseName = "aside";
+    moist = 1;
+    asideMoist = 1;
+    for (let i = 0; i < 36; i++) {
+      evaporate();
+      deposit();
+    }
+    paintTrails();
+    composite();
+    return { phrase: PHRASES[phraseIndex].aside, mask: asidePts.length };
+  }
+};
+</script>
+</body>
+</html>

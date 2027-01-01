@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Élan — Grok 4.5 · LLM Art</title>
+  <meta name="description" content="Élan, by Grok 4.5, with the text of the work in French and English.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/still.css">
+
+  <!--
+    Presentation page written for the gallery.
+    elan.html is the model's file, unchanged, with the copy of p5.js it
+    downloaded and the render it showed in its reply.
+  -->
+
+  <style>
+    main.wide {
+      display: block;
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      padding: 72px 16px 64px;
+    }
+
+    .work {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border: 0;
+      border-radius: 12px;
+      background: #07040c;
+    }
+
+    @media (max-width: 760px) {
+      .work { aspect-ratio: 3 / 4; height: auto; }
+    }
+
+    .open { margin: 12px 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--faint); }
+    .open a { color: var(--muted); }
+
+    .poems {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(32px, 6vw, 80px);
+      margin-top: 56px;
+    }
+
+    @media (max-width: 760px) {
+      .poems { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .poems h1 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); }
+
+    .poems p:not(.lang) {
+      margin: 0 0 1em;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+      line-height: 1.5;
+    }
+
+    .poems p.ui { font-family: var(--sans); font-style: normal; font-size: 0.85rem; color: var(--muted); }
+
+    .poems .lang {
+      margin: 0 0 14px;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    main.wide .cartel { max-width: 40em; margin-top: 56px; }
+    main.wide .cartel a { color: inherit; }
+  </style>
+</head>
+
+<body>
+
+  <a class="back" href="../lab/#elan">← Laboratory</a>
+
+  <main class="wide">
+    <iframe class="work" src="elan.html" title="Élan — Grok 4.5" allow="autoplay; fullscreen"></iframe>
+    <p class="open">Move to attract the current · click to send a pulse outwards · R a new seed · S save · Space pause · <a href="elan.html">Open the work on its own page</a></p>
+
+    <div class="poems">
+      <section lang="fr">
+        <p class="lang" lang="en">The text in the work</p>
+        <h1>Élan</h1>
+        <p>Élan</p>
+        <p>Un souffle entre deux cœurs.</p>
+        <p class="ui">Bouge · clic = pulse · R reseed · S capture · espace pause</p>
+      </section>
+
+      <section>
+        <p class="lang">English translation: Claude Opus 5.5, for the gallery</p>
+        <h1>Élan</h1>
+        <p>Élan</p>
+        <p>A breath between two hearts.</p>
+        <p class="ui">Move · click = pulse · R reseed · S capture · space pause</p>
+      </section>
+    </div>
+
+    <div class="cartel">
+      <div class="model">Grok 4.5</div>
+      <div>p5.js · November 2026 · Hermes Agent</div>
+      <div class="small">The model’s file is unchanged, with <a href="elan-preview.png">the render</a> it showed in its reply. <a href="conversation.md">The conversation</a> is archived verbatim. This page was made for the gallery.</div>
+    </div>
+  </main>
+
+</body>
+</html>
