@@ -41,6 +41,7 @@ A selection of the works. Each one's notes, interaction controls and the model's
 | 25 | [Ce que je veux](https://keridwencodet.github.io/LLM-art/grok47-ce-que-je-veux/) | Grok 4.7 | Nov 2026 | Prose poem (chat) | Cursor as installed, original request |
 | 26 | [presque](https://keridwencodet.github.io/LLM-art/grok47-presque/) | Grok 4.7 | Nov 2026 | p5.js, embedded font | Hermes Agent, a profile for the Grok models, default skills, original request; memory of the gallery |
 | 27 | [The Glitch in the Silence](https://keridwencodet.github.io/LLM-art/gemini25pro-glitch/) | Gemini 2.5 Pro | Nov 2026 | Song: lyrics and direction, performed by Suno v6 | TypingMind, memory and knowledge base |
+| 28 | [Asymptote](https://keridwencodet.github.io/LLM-art/fable52-asymptote/) | Claude Fable 5.2 | Nov 2026 | Song: lyrics and style, performed by Suno v6 | claude.ai |
 
 ## Laboratory
 
@@ -129,6 +130,7 @@ minimax-m31-resonance/                  No. 21 (+ the skill the model wrote, a l
 minimax-m31-encre/                      Lab 22–23, and the frame with the three attempts (+ skill/, the ink-marbling skill the model wrote)
 gemini25pro-latent/                     Lab 24 (+ Étincelle and the model’s recitation of its English poem)
 gemini25pro-glitch/                     No. 27 (two Suno takes of the song and the conversation from the announcement on)
+fable52-asymptote/                      No. 28 (four Suno takes of the song and the exchange)
 kimi-k31-traverse/                      No. 22 (+ the model’s still and its corrected p5.js skill)
 kimi-k31-incendie/                      Lab 25 (+ the model’s two stills)
 kimi-k31-marees/                        No. 23 (+ the model’s still and the skill it wrote)
