@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Élan — souffle expressif</title>
+  <script src="./p5.min.js"></script>
+  <script>p5.disableFriendlyErrors = true;</script>
+  <style>
+    html, body {
+      margin: 0; padding: 0; overflow: hidden;
+      background: #05020a;
+      cursor: crosshair;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    }
+    canvas { display: block; }
+    #hud {
+      position: fixed; left: 28px; bottom: 28px;
+      color: rgba(255, 220, 200, 0.55);
+      font-size: 12px; letter-spacing: 0.2em;
+      text-transform: uppercase; pointer-events: none;
+      user-select: none; z-index: 2; line-height: 1.75;
+    }
+    #hud strong {
+      display: block; font-size: 24px; letter-spacing: 0.32em;
+      font-weight: 400; color: rgba(255, 214, 196, 0.9);
+      margin-bottom: 4px; text-transform: none; font-style: italic;
+    }
+    #hint {
+      position: fixed; right: 28px; bottom: 28px;
+      color: rgba(255, 200, 180, 0.32);
+      font-size: 11px; letter-spacing: 0.12em;
+      pointer-events: none; z-index: 2; text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud"><strong>Élan</strong>souffle · désir · pulsation</div>
+  <div id="hint">bouger · cliquer · S sauvegarde · R reseed · espace pause</div>
+<script>
+// ═══════════════════════════════════════════════════════════
+// ÉLAN — intimate ardor: breath meeting pulse in a warm night
+// Composition: radial heart-core, swirling embers, mouse as touch
+// ═══════════════════════════════════════════════════════════
+
+const CONFIG = {
+  seed: 2407,
+  particleCount: 780,
+  trailFade: 16,       // slightly shorter = brighter individual strokes, less mush
+  flowScale: 0.0022,
+  flowStrength: 0.7,
+  maxSpeed: 2.6,
+  mousePull: 0.22,
+  pulseStrength: 0.18,
+  paused: false,
+};
+
+const HUES = { rose: 348, coral: 16, gold: 36, violet: 295, wine: 330, peach: 22 };
+
+let trailLayer;
+let particles = [];
+let pulsePhase = 0;
+let bursts = [];
+let t = 0;
+let ready = false;
+
+function fbm(x, y, z, oct = 4) {
+  let v = 0, a = 1, f = 1, s = 0;
+  for (let i = 0; i < oct; i++) {
+    v += noise(x * f, y * f, z * f) * a;
+    s += a; a *= 0.5; f *= 2;
+  }
+  return v / s;
+}
+
+function curlForce(x, y, z) {
+  const eps = 0.9;
+  const sc = CONFIG.flowScale;
+  // domain-warp the sample point for more organic swirl
+  const wx = x + fbm(x * sc * 0.5, y * sc * 0.5, z + 2.1) * 90;
+  const wy = y + fbm(x * sc * 0.5 + 4.1, y * sc * 0.5, z + 0.7) * 90;
+  const n1 = fbm(wx * sc, (wy + eps) * sc, z);
+  const n2 = fbm(wx * sc, (wy - eps) * sc, z);
+  const n3 = fbm((wx + eps) * sc, wy * sc, z);
+  const n4 = fbm((wx - eps) * sc, wy * sc, z);
+  const cx = (n1 - n2) / (2 * eps);
+  const cy = -(n3 - n4) / (2 * eps);
+  return createVector(cx, cy).mult(CONFIG.flowStrength * 95);
+}
+
+function pickKind() {
+  const r = random();
+  if (r < 0.34) return 'rose';
+  if (r < 0.55) return 'wine';
+  if (r < 0.72) return 'coral';
+  if (r < 0.86) return 'gold';
+  if (r < 0.94) return 'peach';
+  return 'violet';
+}
+
+class Ember {
+  constructor(biased) {
+    this.reset(undefined, undefined, undefined, biased);
+  }
+
+  reset(x, y, kind, biased) {
+    const cx = width * 0.5, cy = height * 0.5;
+    if (x !== undefined) {
+      this.pos = createVector(x, y);
+    } else if (biased !== false && random() < 0.62) {
+      // radial bias toward heart
+      const a = random(TWO_PI);
+      const r = random(1) ** 0.55 * Math.min(width, height) * 0.38;
+      this.pos = createVector(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    } else {
+      this.pos = createVector(random(width), random(height));
+    }
+    this.vel = p5.Vector.random2D().mult(random(0.15, 1.0));
+    this.acc = createVector(0, 0);
+    this.trail = [this.pos.copy()];
+    this.maxTrail = floor(random(14, 36));
+    this.life = random(0.65, 1);
+    this.decay = random(0.0006, 0.0018);
+    this.size = random(0.7, 2.8);
+    this.kind = kind || pickKind();
+    this.hue = HUES[this.kind] + random(-10, 10);
+    this.sat = random(62, 96);
+    this.bri = random(78, 100);
+    this.spin = random(-0.03, 0.03);
+    this.wobble = random(TWO_PI);
+    this.weight = random() < 0.12 ? random(2.5, 4.2) : this.size; // some bold strokes
+  }
+
+  applyForce(f) { this.acc.add(f); }
+
+  update(dt) {
+    const cx = width * 0.5, cy = height * 0.5;
+
+    // organic flow
+    this.applyForce(curlForce(this.pos.x, this.pos.y, t * 0.12));
+
+    // heartbeat: attract on diastole, soft push on systole + tangential swirl
+    const toC = createVector(cx - this.pos.x, cy - this.pos.y);
+    const d = toC.mag() + 1;
+    const beat = 0.5 + 0.5 * Math.sin(pulsePhase);
+    const beat2 = 0.5 + 0.5 * Math.sin(pulsePhase * 2.05 + 0.45);
+    const pulse = beat * 0.62 + beat2 * 0.38;
+
+    const dir = toC.copy().normalize();
+    const tang = createVector(-dir.y, dir.x);
+
+    // radial breathing
+    const radialMag = CONFIG.pulseStrength * (0.55 - pulse * 1.15) * (120 / Math.sqrt(d));
+    this.applyForce(dir.copy().mult(radialMag));
+    // constant tender swirl around heart
+    this.applyForce(tang.mult(0.045 * (80 / (d * 0.15 + 40)) * (0.6 + pulse)));
+
+    // mouse = touch / desire
+    if (mouseX > 0 && mouseY > 0 && mouseX < width && mouseY < height) {
+      const toM = createVector(mouseX - this.pos.x, mouseY - this.pos.y);
+      const md = toM.mag();
+      if (md < 320 && md > 2) {
+        const fall = 1 - md / 320;
+        toM.normalize().mult(CONFIG.mousePull * fall * 5.5);
+        this.applyForce(toM);
+        const orb = createVector(-(mouseY - this.pos.y), mouseX - this.pos.x);
+        orb.normalize().mult(0.07 * fall);
+        this.applyForce(orb);
+      }
+    }
+
+    for (const b of bursts) {
+      const toB = p5.Vector.sub(this.pos, b.pos);
+      const bd = toB.mag() + 1;
+      if (bd < b.radius) {
+        toB.normalize().mult(b.force * (1 - bd / b.radius));
+        this.applyForce(toB);
+      }
+    }
+
+    this.vel.add(this.acc);
+    this.vel.limit(CONFIG.maxSpeed * (0.65 + 0.55 * this.life));
+    this.vel.mult(0.982);
+    this.pos.add(p5.Vector.mult(this.vel, dt));
+    this.acc.mult(0);
+
+    this.wobble += this.spin;
+    this.life -= this.decay * dt;
+
+    this.trail.push(this.pos.copy());
+    if (this.trail.length > this.maxTrail) this.trail.shift();
+
+    let wrapped = false;
+    if (this.pos.x < -30) { this.pos.x = width + 30; wrapped = true; }
+    if (this.pos.x > width + 30) { this.pos.x = -30; wrapped = true; }
+    if (this.pos.y < -30) { this.pos.y = height + 30; wrapped = true; }
+    if (this.pos.y > height + 30) { this.pos.y = -30; wrapped = true; }
+    if (wrapped) this.trail = [this.pos.copy()];
+
+    if (this.life <= 0) {
+      if (random() < 0.4 && mouseIsPressed) {
+        this.reset(mouseX + random(-50, 50), mouseY + random(-50, 50));
+      } else {
+        this.reset(undefined, undefined, undefined, true);
+      }
+    }
+  }
+
+  paint(g) {
+    if (this.trail.length < 2) return;
+    g.noFill();
+    for (let i = 1; i < this.trail.length; i++) {
+      const a = this.trail[i - 1];
+      const b = this.trail[i];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      if (dx * dx + dy * dy > 30 * 30) continue;
+      const u = i / this.trail.length;
+      const alpha = this.life * u * 64;
+      const h = (this.hue + u * 22 + Math.sin(this.wobble + i * 0.25) * 8 + 360) % 360;
+      g.strokeWeight(this.weight * (0.4 + u * 0.65));
+      g.stroke(h, this.sat, this.bri, alpha);
+      g.line(a.x, a.y, b.x, b.y);
+    }
+    const head = this.trail[this.trail.length - 1];
+    g.noStroke();
+    g.fill(this.hue, this.sat * 0.55, 100, this.life * 55);
+    g.circle(head.x, head.y, this.weight * 2.2);
+    g.fill(this.hue, 28, 100, this.life * 22);
+    g.circle(head.x, head.y, this.weight * 4.2);
+  }
+}
+
+class Burst {
+  constructor(x, y) {
+    this.pos = createVector(x, y);
+    this.radius = 8;
+    this.maxR = random(160, 300);
+    this.force = random(3.2, 6.5);
+    this.life = 1;
+    this.hue = random([HUES.rose, HUES.coral, HUES.gold, HUES.wine]);
+  }
+  update(dt) {
+    this.radius = lerp(this.radius, this.maxR, 0.09 * dt);
+    this.life -= 0.016 * dt;
+    this.force *= 0.955;
+  }
+  draw(g) {
+    g.noFill();
+    g.stroke(this.hue, 75, 100, this.life * 55);
+    g.strokeWeight(2);
+    g.circle(this.pos.x, this.pos.y, this.radius * 2);
+    g.stroke(this.hue, 45, 100, this.life * 22);
+    g.strokeWeight(0.8);
+    g.circle(this.pos.x, this.pos.y, this.radius * 2.7);
+    g.noStroke();
+    g.fill(this.hue, 60, 100, this.life * 12);
+    g.circle(this.pos.x, this.pos.y, this.radius * 1.2);
+  }
+  dead() { return this.life <= 0; }
+}
+
+function seedWorld() {
+  randomSeed(CONFIG.seed);
+  noiseSeed(CONFIG.seed);
+  particles = [];
+  for (let i = 0; i < CONFIG.particleCount; i++) particles.push(new Ember(true));
+  bursts = [];
+  t = 0;
+  pulsePhase = 0;
+}
+
+function stepParticles(dt) {
+  trailLayer.noStroke();
+  trailLayer.colorMode(RGB, 255);
+  trailLayer.fill(5, 2, 10, CONFIG.trailFade);
+  trailLayer.rect(0, 0, width, height);
+  trailLayer.colorMode(HSB, 360, 100, 100, 100);
+  trailLayer.blendMode(ADD);
+
+  for (const p of particles) {
+    p.update(dt);
+    p.paint(trailLayer);
+  }
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    bursts[i].update(dt);
+    bursts[i].draw(trailLayer);
+    if (bursts[i].dead()) bursts.splice(i, 1);
+  }
+  trailLayer.blendMode(BLEND);
+}
+
+function paintHeart(pulse) {
+  const cx = width * 0.5, cy = height * 0.52;
+  const r = Math.min(width, height) * (0.14 + pulse * 0.085);
+  noStroke();
+  // deep wine bloom
+  for (let i = 8; i >= 1; i--) {
+    const rr = r * (0.55 + i * 0.48);
+    fill(340, 70, 70, (7 + pulse * 11) / (i * 0.85));
+    circle(cx, cy, rr * 2);
+  }
+  // warm core
+  for (let i = 4; i >= 1; i--) {
+    fill(20, 55, 100, (10 + pulse * 14) / i);
+    circle(cx, cy, r * (0.55 / i + 0.15));
+  }
+  fill(40, 30, 100, 22 + pulse * 28);
+  circle(cx, cy, r * 0.22);
+}
+
+function setup() {
+  pixelDensity(1);
+  const w = Math.min(windowWidth, 1280);
+  const h = Math.min(windowHeight, 900);
+  createCanvas(w, h);
+  colorMode(HSB, 360, 100, 100, 100);
+
+  trailLayer = createGraphics(width, height);
+  trailLayer.colorMode(HSB, 360, 100, 100, 100);
+  trailLayer.background(5, 2, 10);
+
+  seedWorld();
+
+  // pre-roll: same fade path as live — first frame already dense
+  for (let i = 0; i < 140; i++) {
+    t += 0.016;
+    pulsePhase += 0.048;
+    stepParticles(1);
+  }
+
+  ready = true;
+  window.__ART = {
+    get state() { return CONFIG.paused ? 'paused' : 'live'; },
+    get frame() { return frameCount; },
+    get fps() { return frameRate(); },
+    get particles() { return particles.length; },
+    get bursts() { return bursts.length; },
+    get settled() { return ready && frameCount > 25; },
+    get seed() { return CONFIG.seed; },
+    pulseAt(x, y) { bursts.push(new Burst(x, y)); },
+    reseed(s) {
+      CONFIG.seed = s || floor(random(1, 99999));
+      trailLayer.background(5, 2, 10);
+      seedWorld();
+      for (let i = 0; i < 100; i++) { t += 0.016; pulsePhase += 0.048; stepParticles(1); }
+    },
+    togglePause() { CONFIG.paused = !CONFIG.paused; },
+  };
+}
+
+function draw() {
+  if (!ready) return;
+  const dt = CONFIG.paused ? 0 : 1;
+
+  if (!CONFIG.paused) {
+    t += 0.016;
+    pulsePhase += 0.048;
+    stepParticles(dt);
+  }
+
+  const beat = 0.5 + 0.5 * Math.sin(pulsePhase);
+  const beat2 = 0.5 + 0.5 * Math.sin(pulsePhase * 2.05 + 0.45);
+  const pulse = beat * 0.62 + beat2 * 0.38;
+
+  // night void
+  background(275, 30, 4);
+
+  // soft radial vignette rings
+  noStroke();
+  for (let i = 0; i < 4; i++) {
+    fill(300, 25, 6, 10);
+    const o = 20 + i * 28;
+    rect(o, o, width - o * 2, height - o * 2, 48);
+  }
+
+  paintHeart(pulse);
+
+  // trails — additive warmth
+  blendMode(ADD);
+  tint(255, 210);
+  image(trailLayer, 0, 0);
+  noTint();
+  blendMode(BLEND);
+
+  // radial vignette — night edges, bright heart
+  drawingContext.save();
+  const grd = drawingContext.createRadialGradient(
+    width * 0.5, height * 0.52, Math.min(width, height) * 0.12,
+    width * 0.5, height * 0.52, Math.min(width, height) * 0.72
+  );
+  grd.addColorStop(0, 'rgba(5,2,10,0)');
+  grd.addColorStop(0.55, 'rgba(5,2,10,0.15)');
+  grd.addColorStop(1, 'rgba(3,1,8,0.72)');
+  drawingContext.fillStyle = grd;
+  drawingContext.fillRect(0, 0, width, height);
+  drawingContext.restore();
+
+  // second soft heart on top for focal hierarchy
+  {
+    const cx = width * 0.5, cy = height * 0.52;
+    const r = Math.min(width, height) * (0.09 + pulse * 0.05);
+    noStroke();
+    fill(350, 55, 100, 10 + pulse * 12);
+    circle(cx, cy, r * 3.2);
+    fill(18, 50, 100, 14 + pulse * 18);
+    circle(cx, cy, r * 1.1);
+    fill(40, 25, 100, 20 + pulse * 22);
+    circle(cx, cy, r * 0.35);
+  }
+
+  // mouse aura — tender contact
+  if (mouseX > 0 && mouseY > 0 && mouseX < width && mouseY < height) {
+    noStroke();
+    for (let i = 5; i >= 1; i--) {
+      fill(15, 55, 100, 4 / i + pulse * 1.5);
+      circle(mouseX, mouseY, 28 * i + Math.sin(t * 2.8) * 8);
+    }
+  }
+
+  // sparse film grain
+  strokeWeight(1);
+  for (let i = 0; i < 50; i++) {
+    stroke(35, 15, 100, random(5, 14));
+    point(random(width), random(height));
+  }
+}
+
+function mousePressed() {
+  bursts.push(new Burst(mouseX, mouseY));
+  for (let i = 0; i < 36; i++) {
+    const a = random(TWO_PI);
+    const r = random(4, 60);
+    const e = new Ember(false);
+    e.reset(mouseX + Math.cos(a) * r, mouseY + Math.sin(a) * r, random(['rose', 'coral', 'gold', 'wine']));
+    e.vel = p5.Vector.fromAngle(a).mult(random(1.2, 4.5));
+    e.life = random(0.85, 1);
+    e.weight = random(1.2, 3.2);
+    particles.push(e);
+  }
+  while (particles.length > CONFIG.particleCount + 160) particles.shift();
+}
+
+function keyPressed() {
+  if (key === 's' || key === 'S') saveCanvas('elan', 'png');
+  if (key === 'r' || key === 'R') window.__ART.reseed();
+  if (key === ' ') { window.__ART.togglePause(); return false; }
+}
+
+function windowResized() {
+  const w = Math.min(windowWidth, 1280);
+  const h = Math.min(windowHeight, 900);
+  resizeCanvas(w, h);
+  const old = trailLayer;
+  trailLayer = createGraphics(width, height);
+  trailLayer.colorMode(HSB, 360, 100, 100, 100);
+  trailLayer.background(5, 2, 10);
+  trailLayer.image(old, 0, 0, width, height);
+  old.remove();
+}
+</script>
+</body>
+</html>

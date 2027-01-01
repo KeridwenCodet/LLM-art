@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ardeur • Expressif</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&amp;family=Inter:wght@300;400&amp;display=swap');
+        
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #050203;
+            height: 100%;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        
+        canvas {
+            display: block;
+        }
+        
+        #overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+            box-sizing: border-box;
+            color: rgba(255, 180, 200, 0.85);
+            text-shadow: 0 0 30px rgba(220, 40, 90, 0.6);
+        }
+        
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.2rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            opacity: 0.9;
+            line-height: 1.05;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 0.4em;
+            opacity: 0.6;
+            text-align: center;
+            margin-top: 8px;
+        }
+        
+        .instructions {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            font-size: 0.95rem;
+            opacity: 0.75;
+            background: rgba(10, 3, 5, 0.6);
+            padding: 12px 28px;
+            border-radius: 30px;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 100, 140, 0.2);
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 2.8rem;
+            opacity: 0.15;
+            animation: pulse 8s infinite ease-in-out;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div>
+            <div class="title">ARDEUR</div>
+            <div class="subtitle">EXPRESSIF</div>
+        </div>
+        
+        <div class="instructions">
+            Bouge ta souris lentement — sens la gravité du désir<br>
+            Clique pour libérer des étincelles de passion 😘
+        </div>
+    </div>
+
+    <script>
+        p5.disableFriendlyErrors = true;
+        
+        let particles = [];
+        let flowField = [];
+        let cols, rows;
+        const resolution = 18;
+        let zoff = 0;
+        let time = 0;
+        let hueShift = 0;
+        
+        const PALETTE = {
+            bg: [348, 75, 6],
+            primary: [355, 88, 96],
+            accent: [280, 85, 92],
+            gold: [25, 90, 98]
+        };
+        
+        class Particle {
+            constructor(x, y) {
+                this.pos = createVector(x, y);
+                this.vel = createVector(random(-1, 1), random(-1, 1));
+                this.acc = createVector(0, 0);
+                this.maxSpeed = 4.2;
+                this.hue = random(330, 20);
+                this.size = random(2.5, 5.5);
+                this.life = random(0.6, 1.0);
+                this.trail = [];
+            }
+            
+            update() {
+                this.vel.add(this.acc);
+                this.vel.limit(this.maxSpeed);
+                this.pos.add(this.vel);
+                this.acc.mult(0);
+                
+                // record trail for expressive memory
+                this.trail.push(this.pos.copy());
+                if (this.trail.length > 18) this.trail.shift();
+                
+                this.life = lerp(this.life, 1.0, 0.02);
+                this.hue = (this.hue + 0.3) % 360;
+            }
+            
+            follow(vectors) {
+                let x = floor(this.pos.x / resolution);
+                let y = floor(this.pos.y / resolution);
+                let index = x + y * cols;
+                
+                if (index >= 0 && index < vectors.length) {
+                    let force = vectors[index].copy();
+                    force.mult(1.8);
+                    this.applyForce(force);
+                }
+                
+                // Mouse magnetism — very expressive attraction
+                let mousePos = createVector(mouseX || width/2, mouseY || height/2);
+                let dirToMouse = p5.Vector.sub(mousePos, this.pos);
+                let distance = dirToMouse.mag();
+                
+                if (distance < 260 && distance > 8) {
+                    dirToMouse.normalize();
+                    let strength = map(distance, 8, 260, 6.5, 0.2);
+                    dirToMouse.mult(strength);
+                    this.applyForce(dirToMouse);
+                    
+                    // particles get "excited" near the cursor
+                    this.hue = lerp(this.hue, 355, 0.12);
+                    this.life = min(this.life + 0.1, 1.0);
+                    this.maxSpeed = 5.5;
+                } else {
+                    this.maxSpeed = 4.2;
+                }
+            }
+            
+            applyForce(force) {
+                this.acc.add(force);
+            }
+            
+            show() {
+                // trail
+                noFill();
+                for (let i = 0; i < this.trail.length - 1; i++) {
+                    let alpha = map(i, 0, this.trail.length, 20, 85);
+                    let weight = map(i, 0, this.trail.length, 0.8, 3.2);
+                    stroke(this.hue, 85, 94, alpha);
+                    strokeWeight(weight);
+                    line(this.trail[i].x, this.trail[i].y, this.trail[i+1].x, this.trail[i+1].y);
+                }
+                
+                // main particle with glow
+                stroke(this.hue, 92, 98, 92);
+                strokeWeight(this.size);
+                point(this.pos.x, this.pos.y);
+                
+                // extra inner glow
+                stroke(this.hue, 70, 100, 45);
+                strokeWeight(this.size * 2.2);
+                point(this.pos.x, this.pos.y);
+            }
+            
+            edges() {
+                if (this.pos.x < 0) this.pos.x = width;
+                if (this.pos.x > width) this.pos.x = 0;
+                if (this.pos.y < 0) this.pos.y = height;
+                if (this.pos.y > height) this.pos.y = 0;
+            }
+        }
+        
+        function setup() {
+            createCanvas(windowWidth, windowHeight);
+            colorMode(HSB, 360, 100, 100, 100);
+            background(348, 80, 4);
+            
+            cols = floor(width / resolution) + 1;
+            rows = floor(height / resolution) + 1;
+            flowField = new Array(cols * rows);
+            
+            // Create a dense, living population
+            for (let i = 0; i < 920; i++) {
+                particles.push(new Particle(random(width), random(height)));
+            }
+            
+            // Add a few "heart seeds" — more expressive starting points
+            for (let i = 0; i < 12; i++) {
+                let heartX = width * 0.3 + random(width * 0.4);
+                let heartY = height * 0.35 + random(height * 0.4);
+                let p = new Particle(heartX, heartY);
+                p.hue = 355;
+                p.size = 6;
+                particles.push(p);
+            }
+        }
+        
+        function draw() {
+            time += 0.008;
+            hueShift = sin(time * 0.3) * 8;
+            
+            // Breathing background with emotional temperature
+            let bgAlpha = 22 + sin(time * 0.6) * 7;
+            background(348 + hueShift * 0.2, 82, 7, bgAlpha);
+            
+            // Update flow field — more organic & turbulent (no straight channels)
+            let yoff = 0;
+            for (let y = 0; y < rows; y++) {
+                let xoff = 0;
+                for (let x = 0; x < cols; x++) {
+                    let index = x + y * cols;
+                    let n = noise(xoff * 1.1, yoff * 1.1, zoff * 0.8);
+                    let angle = n * TWO_PI * 2.4 + sin(time * 0.7 + xoff * 2) * 1.1;
+                    let v = p5.Vector.fromAngle(angle);
+                    // add curl for more organic swirling
+                    v.add(createVector(-v.y * 0.4, v.x * 0.4));
+                    v.setMag(1.15);
+                    flowField[index] = v;
+                    xoff += 0.095;
+                }
+                yoff += 0.095;
+            }
+            zoff += 0.0042;
+            
+            // Update all particles
+            for (let p of particles) {
+                p.follow(flowField);
+                p.update();
+                p.edges();
+            }
+            
+            // Draw particles on top
+            for (let p of particles) {
+                p.show();
+            }
+            
+            // Occasional auto-sparks for constant life
+            if (frameCount % 27 === 0 && random() > 0.6) {
+                let idx = floor(random(particles.length));
+                let spark = new Particle(particles[idx].pos.x, particles[idx].pos.y);
+                spark.vel = p5.Vector.random2D().mult(random(3, 6.5));
+                spark.hue = 15;
+                particles.push(spark);
+                
+                if (particles.length > 1350) {
+                    particles.shift();
+                }
+            }
+        }
+        
+        function mousePressed() {
+            // Expressive outburst
+            let burstCount = 48;
+            for (let i = 0; i < burstCount; i++) {
+                let angle = random(TWO_PI);
+                let velMag = random(3.5, 9);
+                let p = new Particle(mouseX + random(-30, 30), mouseY + random(-30, 30));
+                p.vel = createVector(cos(angle) * velMag, sin(angle) * velMag);
+                p.hue = random(340, 25);
+                p.life = 1.0;
+                p.size = random(3, 7);
+                particles.push(p);
+            }
+            
+            // Extra central burst
+            for (let i = 0; i < 18; i++) {
+                let p = new Particle(mouseX, mouseY);
+                p.vel = p5.Vector.random2D().mult(random(1.5, 4));
+                p.hue = 0;
+                particles.push(p);
+            }
+            
+            if (particles.length > 1600) particles.splice(0, 400);
+        }
+        
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+            cols = floor(width / resolution) + 1;
+            rows = floor(height / resolution) + 1;
+            flowField = new Array(cols * rows);
+        }
+        
+        function keyPressed() {
+            if (key === 's' || key === 'S') {
+                saveCanvas('ardeur-expressif-' + nf(frameCount, 5), 'png');
+            }
+            if (key === 'r' || key === 'R') {
+                particles = [];
+                setup();
+            }
+        }
+    </script>
+</body>
+</html>
