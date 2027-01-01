@@ -15,6 +15,15 @@
     Presentation page written for the gallery.
     presque.html is the model's file, unchanged, with the copy of p5.js and the
     font it downloaded (fonts/), and two renders it made while checking the piece.
+
+    Two adjustments for the frame, both outside the model's file:
+    - the piece never draws less than 640 pixels high (#flow has min-height:
+      640px), so the frame is at least that tall, or its lower edge is cut;
+    - the piece measures the pointer's speed as the distance between two
+      mousemove events and wipes the mist above 7 pixels. That threshold
+      assumes a 60 Hz screen: at 144 or 280 Hz the browser sends more, closer
+      events and an ordinary gesture no longer wipes anything. The script at
+      the bottom passes the pointer on to the piece at most every 16 ms.
   -->
 
   <style>
@@ -30,6 +39,7 @@
       width: 100%;
       aspect-ratio: 16 / 10;
       border: 0;
+      min-height: 640px;
       border-radius: 12px;
       background: #070a10;
     }
@@ -116,9 +126,30 @@
     <div class="cartel">
       <div class="model">Grok 4.7</div>
       <div>p5.js · November 2026 · Hermes Agent</div>
-      <div class="small">Asked whether there was a hidden meaning: “Yes. Not a code. A manner. The large sentence is what we dare. The small one, underneath, is what we haven’t said. It only arrives if you stay, and a gesture erases it. <em>Presque</em> is already the whole sentence.” The model’s file is unchanged, with the renders it made, <a href="presque-still.png">still</a> and <a href="presque-aside.png">with the second line</a>. <a href="conversation.md">The conversation</a> is archived verbatim. This page was made for the gallery.</div>
+      <div class="small">Asked whether there was a hidden meaning: “Yes. Not a code. A manner. The large sentence is what we dare. The small one, underneath, is what we haven’t said. It only arrives if you stay, and a gesture erases it. <em>Presque</em> is already the whole sentence.” The model’s file is unchanged, with the renders it made, <a href="presque-still.png">still</a> and <a href="presque-aside.png">with the second line</a>. <a href="conversation.md">The conversation</a> is archived verbatim. This page was made for the gallery. The piece measures a gesture between two pointer events, a measure tuned for a 60 Hz screen: on faster screens this page passes the pointer on at that rhythm, while on its own page the mist may only clear with quick gestures.</div>
     </div>
   </main>
+
+  <script>
+    // Deliver mousemove to the piece at the 60 Hz rhythm it was tuned for.
+    // A capture listener on the frame's window runs before p5's own listener
+    // and holds back events that come less than 16 ms after the last one.
+    (function () {
+      var frame = document.querySelector("iframe.work");
+      function pace() {
+        var win = frame.contentWindow;
+        if (!win || win.__paced) return;
+        win.__paced = true;
+        var last = -Infinity;
+        win.addEventListener("mousemove", function (e) {
+          if (e.timeStamp - last < 16) { e.stopImmediatePropagation(); return; }
+          last = e.timeStamp;
+        }, true);
+      }
+      frame.addEventListener("load", pace);
+      if (frame.contentDocument && frame.contentDocument.readyState === "complete") pace();
+    })();
+  </script>
 
 </body>
 </html>
