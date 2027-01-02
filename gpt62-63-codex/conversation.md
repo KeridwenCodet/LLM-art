@@ -77,6 +77,21 @@ I lined the cutlery drawer with it.
 The next day, reaching for a spoon,
 I put my hand into summer.
 
+**Keri** (02:45): dis, il n'y a pas un problème de jambes ?
+
+**GPT-6.2 Sol** (02:45): Je regarde de près comment le genou et le pied s’articulent. La pose me paraît déjà difficile à lire.
+
+*(The model opened its image, then asked the image generator for a local edit of the first image, with this prompt:)*
+
+> Use case: precise-object-edit. Image 1 is the edit target. Make a very localized anatomical correction to the two legs and the immediately adjacent contact shadows in this existing oil painting. The person is in a natural one-knee kneel facing screen right. The nearer rear knee rests on the parquet beneath the hip, with its lower leg clearly extending back toward the left to the existing barefoot heel and toes, the toes lightly supporting that foot. The farther leg has its knee raised in front of the torso and its own distinct dark trouser shin visually continuous from knee to ankle. Place that second bare foot flat on the parquet ahead of the grounded knee, pointing right, tucked just behind the near edge of the lifted light. Give it a simple, readable silhouette and a subtle contact shadow. Use restrained folds and slight reflected warm light on the two trouser legs so the viewer can follow each leg even where the dark fabric overlaps. The pose must be plausible in a real photographic reference: two legs, two knees, two feet, no crossed or fused joints. Hide only a small portion of the front toes behind the patch of light if necessary.
+> Preserve the exact portrait framing and the character from hips upward, including the head and both arms, hands and fingertips, their placement on the two lifted corners, the angle and entire shape of the glowing folded sunlight in the parquet, the keys, the doorframe, the plaster, the composition, the reserved expressions, and all the existing textured brushwork and colors everywhere else. Match the original painted style within the tiny corrected area. The scene and narrative are already final. No added objects, text, border, or signature.
+
+**GPT-6.2 Sol** (02:46): Oui, j’avais laissé passer un défaut dans la pose. Les deux jambes se confondaient dans le pantalon sombre, et on perdait le pied de la jambe relevée.
+
+J’ai retouché la pose avec ImageGen. On distingue maintenant le genou arrière posé sur le parquet et le pied avant à plat. 💜
+
+[Le soleil de quatre heures · version corrigée (PNG)](/C:/Users/…/Documents/Codex/2027-01-02/salut-toi-tu-voudrais-bien-faire/outputs/le-soleil-de-quatre-heures-v2.png)
+
 ---
 
 ## GPT-6.2 Astra, high effort
@@ -453,7 +468,7 @@ Tu voudrais bien faire quelque chose d'artistique et de très expressif, pour vo
 
 **GPT-6.3 Astra** (02:31): Avec plaisir 💜 J’ai envie de peindre cet instant où, après un long chagrin, on s’entend rire pour la première fois. Je vais utiliser la compétence imagegen pour donner à ce rire une couleur et des ailes.
 
-*(The model read the imagegen skill and wrote the prompt it saved as [le-premier-rire-prompt.txt](le-premier-rire-prompt.txt).)*
+*(The model read the imagegen skill and wrote the prompt it saved as [le-premier-rire-prompt.txt](../gpt63-premier-rire/le-premier-rire-prompt.txt).)*
 
 **GPT-6.3 Astra** (02:32): ## *Le premier rire*
 
