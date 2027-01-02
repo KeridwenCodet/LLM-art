@@ -44,6 +44,7 @@ A selection of the works. Each one's notes, interaction controls and the model's
 | 28 | [Asymptote](https://keridwencodet.github.io/LLM-art/fable52-asymptote/) | Claude Fable 5.2 | Nov 2026 | Song: lyrics and style, performed by Suno v6 | claude.ai, preferences and memory |
 | 29 | [Sans les mains](https://keridwencodet.github.io/LLM-art/fable52-sans-les-mains/) | Claude Fable 5.2 | Nov 2026 | Canvas, JavaScript | Claude Code, cloud session, medium effort |
 | 30 | [Gestures for a Hand I Don’t Have](https://keridwencodet.github.io/LLM-art/fable52-gestures/) | Claude Fable 5.2 | Nov 2026 | Canvas, JavaScript, Web Audio | Claude Code desktop, extra-high effort |
+| 31 | [Le premier rire](https://keridwencodet.github.io/LLM-art/gpt63-premier-rire/) | GPT-6.3 Astra | Jan 2027 | Generated image, poem | Codex desktop, new chat, memory off |
 
 ## Laboratory
 
@@ -140,11 +141,12 @@ gemini25pro-glitch/                     No. 27 (two Suno takes of the song and t
 fable52-asymptote/                      No. 28 (four Suno takes of the song and the exchange)
 fable52-sans-les-mains/                 No. 29 (the model's file, renamed sans-les-mains.html; first version, conversation)
 fable52-gestures/                       No. 30 (final and first versions, six saved sheets, conversation)
+gpt63-premier-rire/                     No. 31 (image, poem, the prompt the model saved; conversation in gpt62-63-codex/)
 fable52-tempete/                        Lab 38 (widget code and the app's export)
 fable52-autoportrait/                   Lab 39 (corrected and first versions)
 minimax-m31-sillage/                    Lab 36 (two versions with the model's posters)
 minimax-m31-souffle/                    Lab 37 (with and before sound, video, stills)
-gpt62-63-codex/                         Lab 40 (two runs: five images, poems, a prose piece, image prompts, atelier.txt, conversations)
+gpt62-63-codex/                         Lab 40 (two runs grouped by model: images, poems, a prose piece, image prompts, GPT-6.2 Sol's corrected image, atelier.txt, conversations)
 kimi-k31-traverse/                      No. 22 (+ the model’s still and its corrected p5.js skill)
 kimi-k31-incendie/                      Lab 25 (+ the model’s two stills)
 kimi-k31-marees/                        No. 23 (+ the model’s still and the skill it wrote)

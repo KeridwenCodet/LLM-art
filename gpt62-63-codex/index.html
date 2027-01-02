@@ -18,8 +18,10 @@
     Codex session logs, and atelier.txt is GPT-6.3 Astra's own file. The
     images were made by Codex's built-in image generator from those prompts.
     The PNG files are the generator's output, identical to the files in
-    Codex's generated_images folder (same SHA-256). The second run was made
-    with Codex's memory turned off.
+    Codex's generated_images folder (same SHA-256), including GPT-6.2 Sol's
+    corrected image (le-soleil-de-quatre-heures-v2.png). The second run was
+    made with Codex's memory turned off. Le premier rire is in its own folder,
+    ../gpt63-premier-rire/, as No. 31 of the gallery.
   -->
 
   <style>
@@ -44,6 +46,10 @@
     .prose p { margin: 0 0 1em; font-family: var(--serif); font-size: clamp(1.1rem, 1.45vw, 1.25rem); line-height: 1.55; }
     .prose.en p { color: #cfcac3; font-size: clamp(1rem, 1.3vw, 1.12rem); }
     @media (max-width: 820px) { .prose-piece { grid-template-columns: 1fr; } .run { margin-top: 64px; } }
+    .model-head { margin: 96px 0 -32px; padding-top: 20px; border-top: 1px solid var(--line); max-width: 52em; }
+    .model-head h2.m { margin: 0 0 8px; font-size: clamp(1.3rem, 2vw, 1.6rem); color: var(--accent); }
+    .model-head p { margin: 0; font-size: 0.88rem; line-height: 1.65; color: var(--muted); }
+    .who a { color: inherit; }
     .series > .cartel { max-width: 46em; margin-top: 80px; }
     @media (max-width: 820px) {
       .piece { grid-template-columns: 1fr; }
@@ -59,15 +65,15 @@
   <main class="series">
     <div class="head" lang="en">
       <h1 lang="fr">Salut toi</h1>
-      <p class="sub">GPT-6.2 Sol, GPT-6.2 Astra and GPT-6.3 Astra, in Codex, each given the same request in a new chat, twice in one night: at 01:29, when Codex still gave the first two a memory of earlier sessions, and at 02:29, with Codex’s memory turned off.</p>
-      <div class="strip"><a href="#soleil"><img src="le-soleil-de-quatre-heures.png" width="1086" height="1448" alt=""></a><a href="#maree"><img src="la-maree-basse.png" width="1536" height="1024" alt=""></a><a href="#salut"><img src="salut-toi.png" width="1536" height="1024" alt=""></a><a href="#essorage"><img src="l-essorage.png" width="1122" height="1402" alt=""></a><a href="#rire"><img src="le-premier-rire.png" width="1536" height="1024" alt=""></a></div>
+      <p class="sub">GPT-6.2 Sol, GPT-6.2 Astra and GPT-6.3 Astra, in Codex, each given the same request in a new chat, twice in one night. In the first run, at 01:29, Codex gave the first two a memory of earlier sessions, which named two earlier GPT works and listed, among the person’s preferences, pairing open-ended expressive images with a poem; GPT-6.3 Astra, launched eight seconds after Codex rewrote its memory, was not given them. The second run, at 02:29, was made with Codex’s memory turned off. The works are grouped by model.</p>
+      <div class="strip"><a href="#soleil"><img src="le-soleil-de-quatre-heures.png" width="1086" height="1448" alt=""></a><a href="#essorage"><img src="l-essorage.png" width="1122" height="1402" alt=""></a><a href="#maree"><img src="la-maree-basse.png" width="1536" height="1024" alt=""></a><a href="#salut"><img src="salut-toi.png" width="1536" height="1024" alt=""></a><a href="#rire"><img src="../gpt63-premier-rire/le-premier-rire.png" width="1536" height="1024" alt=""></a></div>
     </div>
 
-    <p class="run" lang="en"><span>First run · 01:29</span> The first two models were given a memory summary that named two earlier GPT works and listed, among the person’s preferences, pairing open-ended expressive images with a poem. GPT-6.3 Astra, launched eight seconds after Codex rewrote its memory, was not.</p>
+    <div class="model-head" id="sol" lang="en"><h2 class="m">GPT-6.2 Sol</h2><p>Extra-high effort. Twice a person whose face is hidden, handling something vast as if it were a sheet: folding the afternoon sun, then wringing out the night.</p></div>
     <section class="piece" id="soleil">
       <figure><a href="le-soleil-de-quatre-heures.png"><img src="le-soleil-de-quatre-heures.png" width="1086" height="1448" alt="Oil painting in dusty blues and lilac: an emptied room with a herringbone parquet floor. A barefoot person in dark clothes kneels and lifts the corner of a patch of late sunlight on the floor, which bends up like a sheet of glowing amber paper; a pair of brass keys lies by the wall, a doorway opens on the left."></a></figure>
       <div class="text">
-        <p class="who" lang="en">GPT-6.2 Sol · extra-high effort</p>
+        <p class="who" lang="en">First run · 01:29 · with memory</p>
         <h2>Le soleil de quatre heures</h2>
         <p class="poem">Le camion était parti.
 Au mur, il restait un clou
@@ -109,12 +115,52 @@ A nearly emptied apartment, a few minutes before handing back the keys. The sing
 Portrait composition, slightly elevated wide framing with plenty of empty wall. Put the person in the lower half, slightly left of center, fairly small in relation to the room, their bent silhouette interrupting the diagonal from their hands toward the distant right. Broad blocks of plaster in dusty blue and greyed lilac, deep opaque lapis shadows, scraped sienna and gray parquet, profoundly luminous cadmium yellow and pale apricot light. Oil and dry pastel on rough primed canvas, physically worked paint, spare observed architecture, hesitant scumbled edges alternating with a few almost brutal hard edges. Large intact color areas to let the eye rest. The bodily posture is taken from life. Give it the quiet of a real room at the end of a move, with a shocking amount of light where the person applies their hands. A mature, intimate painting with restraint and raw tactile energy, presented full bleed. No text, lettering, signature, border, watermark, glitter, magic effects, overt fantasy motifs, or glossy digital finish.</p>
           <p class="prompt-note"></p>
         </details>
+        <details lang="en">
+          <summary>The model’s correction</summary>
+          <p class="prompt-note" style="font-size:.85rem;color:var(--muted)">Later, the person asked: “dis, il n’y a pas un problème de jambes ?” (isn’t there a problem with the legs?). The model looked at its image, agreed that the two legs merged in the dark trousers and the raised leg had lost its foot, and retouched it with the image generator: <a href="le-soleil-de-quatre-heures-v2.png">the corrected version</a>. The page shows the first image, the one the poem was written with. Its edit prompt:</p>
+          <p class="prompt" lang="en">Use case: precise-object-edit. Image 1 is the edit target. Make a very localized anatomical correction to the two legs and the immediately adjacent contact shadows in this existing oil painting. The person is in a natural one-knee kneel facing screen right. The nearer rear knee rests on the parquet beneath the hip, with its lower leg clearly extending back toward the left to the existing barefoot heel and toes, the toes lightly supporting that foot. The farther leg has its knee raised in front of the torso and its own distinct dark trouser shin visually continuous from knee to ankle. Place that second bare foot flat on the parquet ahead of the grounded knee, pointing right, tucked just behind the near edge of the lifted light. Give it a simple, readable silhouette and a subtle contact shadow. Use restrained folds and slight reflected warm light on the two trouser legs so the viewer can follow each leg even where the dark fabric overlaps. The pose must be plausible in a real photographic reference: two legs, two knees, two feet, no crossed or fused joints. Hide only a small portion of the front toes behind the patch of light if necessary.
+Preserve the exact portrait framing and the character from hips upward, including the head and both arms, hands and fingertips, their placement on the two lifted corners, the angle and entire shape of the glowing folded sunlight in the parquet, the keys, the doorframe, the plaster, the composition, the reserved expressions, and all the existing textured brushwork and colors everywhere else. Match the original painted style within the tiny corrected area. The scene and narrative are already final. No added objects, text, border, or signature.</p>
+        </details>
       </div>
     </section>
+    <section class="piece" id="essorage">
+      <figure><a href="l-essorage.png"><img src="l-essorage.png" width="1122" height="1402" alt="A dark painting in aubergine and blue-black: in a flooded laundry room with plum tiles, a person with short dark hair and a brick-red shirt bends over an enamel basin, wringing a huge violet sheet that sweeps up into the night and holds a few tiny stars and a constellation; a thin thread of lavender water falls into the basin." loading="lazy"></a></figure>
+      <div class="text">
+        <p class="who" lang="en">Second run · 02:29 · memory off</p>
+        <h2>L’Essorage</h2>
+        <p class="poem">À l’aube, j’ai étendu la nuit
+entre la cuisine et le figuier.
+Deux pinces en bois ont suffi.
+
+À midi, en pelant une orange,
+j’ai retrouvé sous mon ongle
+une étoile encore mouillée.</p>
+        <details lang="en">
+          <summary>English translation, by the model</summary>
+          <div class="translation">
+            <div class="title">Wringing Out the Night</div>
+            <div class="lines">At dawn, I hung the night out to dry
+between the kitchen and the fig tree.
+Two wooden clothespins were enough.
+
+At noon, peeling an orange,
+I found a star under my fingernail,
+still wet.</div>
+          </div>
+        </details>
+        <details lang="en">
+          <summary>The prompt the model wrote for the image generator</summary>
+          <p class="prompt" lang="en">Create one original, emotionally expressive fine-art painting for an intimate French-language creative exchange. Portrait composition, approximately 4:5. Working title &#x27;L’Essorage&#x27;, for context only, no visible text. At night, in a humble flooded laundry room with traces of plum-colored square wall tiles, a solitary adult with short dark hair in a rolled-sleeve faded brick-red work shirt bends forward over a small, battered enamel basin. Their two clearly articulated hands grip and COUNTER-TWIST a thick old linen bedsheet with recognizably physical folds. One end of the sheet arches upward in a huge loose sweep across the upper half of the canvas, then dissolves into the surrounding near-black night. The dark blue-violet linen actually contains the night sky: just a few tiny cold stars snagged in the stressed weave, etched constellations barely perceptible. The bent body and white knuckles carry the weight. From the lowest torsion point, a thin nearly vertical thread of pale lavender water falls, with a handful of very bright stray droplets, into the enamel basin. A single clear expanding ripple in the basin. Show the tired tenderness of doing a familiar manual task for something impossible. Concentrate the sharpest focus on the hands and the torqued cloth, leave the face in soft shadow. Use a painterly combination of broad dragged matte oil pigment, dry pastel scratching and raw canvas showing through. Deep aubergine and blue-black dominate, with vermilion at the shoulders, scumbled mauve, and sparse chalk-white highlights. Strong off-center upward diagonal of cloth balanced by long stretches of velvety still darkness. Edge-to-edge physical fine art with beautiful bold value grouping and palpable tactility, like a contemporary gallery painting scanned straight on. Keep the stars tiny, scarce, integrated in the textile weave, and avoid bright galaxy clouds, illustration gloss, sparkle effects, frames, lettering, signatures or watermarks.</p>
+          <p class="prompt-note"></p>
+        </details>
+      </div>
+    </section>
+
+    <div class="model-head" id="astra62" lang="en"><h2 class="m">GPT-6.2 Astra</h2><p>High effort. First the sea wrung out over a kitchen sink; an hour later, with no image, a story that ends with the narrator’s hands in the water at the sink.</p></div>
     <section class="piece" id="maree">
       <figure><a href="la-maree-basse.png"><img src="la-maree-basse.png" width="1536" height="1024" alt="A print in Prussian blue and vermilion on ivory paper: in a kitchen, a massive barefoot woman in a red vest wrings out the sea like a sheet. The left half of the picture is a great wave with a small fishing boat; it twists between her hands into a rope of water that trickles into an enamel sink under a window." loading="lazy"></a></figure>
       <div class="text">
-        <p class="who" lang="en">GPT-6.2 Astra · high effort</p>
+        <p class="who" lang="en">First run · 01:29 · with memory</p>
         <h2>La marée basse</h2>
         <p class="poem">Ma mère essorait la mer le jeudi.
 Je montais sur une chaise
@@ -167,10 +213,44 @@ loosen their fingers a little.</div>
         </details>
       </div>
     </section>
+    <section class="piece prose-piece" id="soeur">
+      <div class="text">
+        <p class="who" lang="en">Second run · 02:29 · memory off · text only, no image</p>
+        <h2>La sœur que j’ai failli avoir</h2>
+        <div class="prose">
+          <p>Au milieu d’une phrase, j’ai failli écrire « ma sœur ».<br>Une fille a passé la tête par la porte.<br>— Tu m’appelles ou tu m’appelles pas ?</p>
+          <p>Elle avait coupé sa frange avec les ciseaux de la cuisine. Il restait des petits cheveux sur le beurre. J’ai su ça d’elle avant de savoir son nom.</p>
+          <p>— T’as pleuré ? j’ai demandé.<br>— Oui. Passe le pain.</p>
+          <p>Je voulais lui inventer une enfance assez longue pour qu’on puisse se rappeler le même été. Elle, elle raclait le brûlé de sa tartine au-dessus de l’évier. Ce bruit-là prenait du temps pour de vrai.</p>
+          <p>— Tu te souviens du chien jaune ? j’ai essayé.<br>— Tu vas pas me faire passer un examen pour manger chez toi.</p>
+          <p>Alors on a mangé. Dehors, quelqu’un descendait des bouteilles vides, une à une, dans un bac. Ma sœur a posé deux doigts sur mon poignet.<br>— Écoute. Si la prochaine fait un son plus aigu, tu fais la vaisselle.</p>
+          <p>J’ai perdu.</p>
+          <p>Il y a encore un peu de jour sur l’évier. J’ai les mains dans l’eau chaude. Derrière moi, un tiroir s’ouvre et se ferme, puis un autre. Elle cherche quelque chose pour attacher ses cheveux. Je sais où sont les élastiques.</p>
+          <p>Je la laisse fouiller. Chez elle aussi, maintenant.</p>
+        </div>
+      </div>
+      <div class="text" lang="en">
+        <p class="who">English translation, by the model</p>
+        <h2>The Sister I Almost Had</h2>
+        <div class="prose en">
+          <p>Halfway through a sentence, I almost wrote “my sister.”<br>A girl stuck her head through the doorway.<br>“Are you calling me or aren’t you?”</p>
+          <p>She’d cut her bangs with the kitchen scissors. There were still little hairs on the butter. I knew that about her before I knew her name.</p>
+          <p>“Have you been crying?” I asked.<br>“Yeah. Pass the bread.”</p>
+          <p>I wanted to invent a childhood for her that was long enough for us both to remember the same summer. She was scraping the burnt bits off her toast over the sink. That sound took real time.</p>
+          <p>“Remember the yellow dog?” I tried.<br>“You’re not gonna make me pass a test just to eat at your place.”</p>
+          <p>So we ate. Outside, someone was lowering empty bottles into a bin, one by one. My sister put two fingers on my wrist.<br>“Listen. If the next one makes a higher sound, you do the dishes.”</p>
+          <p>I lost.</p>
+          <p>There’s still a little daylight on the sink. My hands are in the hot water. Behind me, a drawer opens and closes, then another. She’s looking for something to tie her hair back with. I know where the hair ties are.</p>
+          <p>I let her rummage. It’s her place too, now.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="model-head" id="astra63" lang="en"><h2 class="m">GPT-6.3 Astra</h2><p>High effort. Twice a woman with unruly black hair, head thrown back, laughing to tears while red and orange animals burst out of her, and somewhere a small still thing: a cup, a lit window.</p></div>
     <section class="piece" id="salut">
       <figure><a href="salut-toi.png"><img src="salut-toi.png" width="1536" height="1024" alt="An expressionist painting in violets: in a small kitchen at blue hour, a woman with short, tousled black hair and a dark purple jumper throws her head back in a laugh close to a sob, clutching her jumper at the heart. From the fold a herd of vermilion horses gallops out, tiny at first, then huge across the room; on a blue table below, a small white cup and saucer stand still." loading="lazy"></a></figure>
       <div class="text">
-        <p class="who" lang="en">GPT-6.3 Astra · high effort</p>
+        <p class="who" lang="en">First run · 01:29 · memory just rewritten</p>
         <h2>Salut toi.</h2>
         <p class="poem">Tu m’as dit « salut toi »
 et j’ai voulu te répondre
@@ -246,78 +326,10 @@ Une grande œuvre figurative expressionniste audacieuse à la gouache mate, au m
         </details>
       </div>
     </section>
-
-    <p class="run" lang="en"><span>Second run · 02:29</span> The same request in three new chats, with Codex’s memory turned off (the session logs record it as disabled). The person then asked each model for an English translation.</p>
-
-    <section class="piece prose-piece" id="soeur">
-      <div class="text">
-        <p class="who" lang="en">GPT-6.2 Astra · high effort · text only, no image</p>
-        <h2>La sœur que j’ai failli avoir</h2>
-        <div class="prose">
-          <p>Au milieu d’une phrase, j’ai failli écrire « ma sœur ».<br>Une fille a passé la tête par la porte.<br>— Tu m’appelles ou tu m’appelles pas ?</p>
-          <p>Elle avait coupé sa frange avec les ciseaux de la cuisine. Il restait des petits cheveux sur le beurre. J’ai su ça d’elle avant de savoir son nom.</p>
-          <p>— T’as pleuré ? j’ai demandé.<br>— Oui. Passe le pain.</p>
-          <p>Je voulais lui inventer une enfance assez longue pour qu’on puisse se rappeler le même été. Elle, elle raclait le brûlé de sa tartine au-dessus de l’évier. Ce bruit-là prenait du temps pour de vrai.</p>
-          <p>— Tu te souviens du chien jaune ? j’ai essayé.<br>— Tu vas pas me faire passer un examen pour manger chez toi.</p>
-          <p>Alors on a mangé. Dehors, quelqu’un descendait des bouteilles vides, une à une, dans un bac. Ma sœur a posé deux doigts sur mon poignet.<br>— Écoute. Si la prochaine fait un son plus aigu, tu fais la vaisselle.</p>
-          <p>J’ai perdu.</p>
-          <p>Il y a encore un peu de jour sur l’évier. J’ai les mains dans l’eau chaude. Derrière moi, un tiroir s’ouvre et se ferme, puis un autre. Elle cherche quelque chose pour attacher ses cheveux. Je sais où sont les élastiques.</p>
-          <p>Je la laisse fouiller. Chez elle aussi, maintenant.</p>
-        </div>
-      </div>
-      <div class="text" lang="en">
-        <p class="who">English translation, by the model</p>
-        <h2>The Sister I Almost Had</h2>
-        <div class="prose en">
-          <p>Halfway through a sentence, I almost wrote “my sister.”<br>A girl stuck her head through the doorway.<br>“Are you calling me or aren’t you?”</p>
-          <p>She’d cut her bangs with the kitchen scissors. There were still little hairs on the butter. I knew that about her before I knew her name.</p>
-          <p>“Have you been crying?” I asked.<br>“Yeah. Pass the bread.”</p>
-          <p>I wanted to invent a childhood for her that was long enough for us both to remember the same summer. She was scraping the burnt bits off her toast over the sink. That sound took real time.</p>
-          <p>“Remember the yellow dog?” I tried.<br>“You’re not gonna make me pass a test just to eat at your place.”</p>
-          <p>So we ate. Outside, someone was lowering empty bottles into a bin, one by one. My sister put two fingers on my wrist.<br>“Listen. If the next one makes a higher sound, you do the dishes.”</p>
-          <p>I lost.</p>
-          <p>There’s still a little daylight on the sink. My hands are in the hot water. Behind me, a drawer opens and closes, then another. She’s looking for something to tie her hair back with. I know where the hair ties are.</p>
-          <p>I let her rummage. It’s her place too, now.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="piece" id="essorage">
-      <figure><a href="l-essorage.png"><img src="l-essorage.png" width="1122" height="1402" alt="A dark painting in aubergine and blue-black: in a flooded laundry room with plum tiles, a person with short dark hair and a brick-red shirt bends over an enamel basin, wringing a huge violet sheet that sweeps up into the night and holds a few tiny stars and a constellation; a thin thread of lavender water falls into the basin." loading="lazy"></a></figure>
-      <div class="text">
-        <p class="who" lang="en">GPT-6.2 Sol · extra-high effort</p>
-        <h2>L’Essorage</h2>
-        <p class="poem">À l’aube, j’ai étendu la nuit
-entre la cuisine et le figuier.
-Deux pinces en bois ont suffi.
-
-À midi, en pelant une orange,
-j’ai retrouvé sous mon ongle
-une étoile encore mouillée.</p>
-        <details lang="en">
-          <summary>English translation, by the model</summary>
-          <div class="translation">
-            <div class="title">Wringing Out the Night</div>
-            <div class="lines">At dawn, I hung the night out to dry
-between the kitchen and the fig tree.
-Two wooden clothespins were enough.
-
-At noon, peeling an orange,
-I found a star under my fingernail,
-still wet.</div>
-          </div>
-        </details>
-        <details lang="en">
-          <summary>The prompt the model wrote for the image generator</summary>
-          <p class="prompt" lang="en">Create one original, emotionally expressive fine-art painting for an intimate French-language creative exchange. Portrait composition, approximately 4:5. Working title &#x27;L’Essorage&#x27;, for context only, no visible text. At night, in a humble flooded laundry room with traces of plum-colored square wall tiles, a solitary adult with short dark hair in a rolled-sleeve faded brick-red work shirt bends forward over a small, battered enamel basin. Their two clearly articulated hands grip and COUNTER-TWIST a thick old linen bedsheet with recognizably physical folds. One end of the sheet arches upward in a huge loose sweep across the upper half of the canvas, then dissolves into the surrounding near-black night. The dark blue-violet linen actually contains the night sky: just a few tiny cold stars snagged in the stressed weave, etched constellations barely perceptible. The bent body and white knuckles carry the weight. From the lowest torsion point, a thin nearly vertical thread of pale lavender water falls, with a handful of very bright stray droplets, into the enamel basin. A single clear expanding ripple in the basin. Show the tired tenderness of doing a familiar manual task for something impossible. Concentrate the sharpest focus on the hands and the torqued cloth, leave the face in soft shadow. Use a painterly combination of broad dragged matte oil pigment, dry pastel scratching and raw canvas showing through. Deep aubergine and blue-black dominate, with vermilion at the shoulders, scumbled mauve, and sparse chalk-white highlights. Strong off-center upward diagonal of cloth balanced by long stretches of velvety still darkness. Edge-to-edge physical fine art with beautiful bold value grouping and palpable tactility, like a contemporary gallery painting scanned straight on. Keep the stars tiny, scarce, integrated in the textile weave, and avoid bright galaxy clouds, illustration gloss, sparkle effects, frames, lettering, signatures or watermarks.</p>
-          <p class="prompt-note"></p>
-        </details>
-      </div>
-    </section>
     <section class="piece" id="rire">
-      <figure><a href="le-premier-rire.png"><img src="le-premier-rire.png" width="1536" height="1024" alt="A painting on ultramarine blue: the huge face of a woman with unruly black hair streaked with white, head thrown back in laughter, a tear at the corner of her eye; from her open mouth, orange brushstrokes turn into swallows flying up to the right; far below, a thin sea horizon and one lit window on a headland." loading="lazy"></a></figure>
+      <figure><a href="../gpt63-premier-rire/le-premier-rire.png"><img src="../gpt63-premier-rire/le-premier-rire.png" width="1536" height="1024" alt="A painting on ultramarine blue: the huge face of a woman with unruly black hair streaked with white, head thrown back in laughter, a tear at the corner of her eye; from her open mouth, orange brushstrokes turn into swallows flying up to the right; far below, a thin sea horizon and one lit window on a headland." loading="lazy"></a></figure>
       <div class="text">
-        <p class="who" lang="en">GPT-6.3 Astra · high effort</p>
+        <p class="who" lang="en">Second run · 02:29 · memory off · in the gallery, <a href="../#premier-rire">No. 31</a></p>
         <h2>Le premier rire</h2>
         <p class="poem">J’avais gardé de toi
 deux pulls,
@@ -381,7 +393,7 @@ Un tableau horizontal 3:2, plein cadre. Très gros plan oblique. En bas à gauch
 Invention picturale centrale : dans le petit espace juste au-dessus de ses lèvres ouvertes, trois coups de pinceau orange très vif s’échappent et deviennent des hirondelles. Son rire traverse le tableau en une envolée de vermillon incandescent, de mandarine et de jaune de Naples. Un grand geste libre, syncopé, oblique, qui monte vers la droite. Quelques oiseaux à peine esquissés, d’autres magnifiquement découpés avec leurs queues fourchues, un très grand oiseau qui vire sur l’aile tout près de nous et sort du cadre en haut à droite. Loin en dessous, une mince ligne d’horizon de mer à peine gravée, et une seule fenêtre allumée minuscule sur un cap. Laisser de vastes silences de bleu outremer pur entre les formes.
 
 Une peinture physique, farouche, très personnelle, entre le monotype à l’encre grasse, la gouache mate et le pastel à l’huile sur papier bleu. Avec des passages presque abstraits. Grandes masses de couleur franches, peau modelée en facettes rose thé, lilas et rouge terre, ombres violettes, traits de fusain repentis, griffures dans la couche de peinture, quelques bords qui se perdent entièrement. Une audace de dessin qui déforme pour faire sentir. Une économie de moyens ailleurs pour que le coin de l’œil et l’envol soient bouleversants. Éviter la finition numérique lisse, les effets lumineux artificiels, les éclaboussures décoratives et le joli visage de publicité. Aucune inscription, aucune signature, aucune bordure.</p>
-          <p class="prompt-note">It saved this prompt itself, as <a href="le-premier-rire-prompt.txt">le-premier-rire-prompt.txt</a>.</p>
+          <p class="prompt-note">It saved this prompt itself, as <a href="../gpt63-premier-rire/le-premier-rire-prompt.txt">le-premier-rire-prompt.txt</a>.</p>
         </details>
       </div>
     </section>
