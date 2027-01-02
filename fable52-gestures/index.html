@@ -17,20 +17,16 @@
     it from claude.ai: the model's document inside the viewer's standard
     wrapper. first-version.html is the first published version, rebuilt from
     the model's recorded file writes and edits and wrapped the same way; the
-    same rebuild gives the final file exactly.
-    The sheets are PNG files the person saved from the work.
+    same rebuild gives the final file exactly. It is linked, not shown: it
+    differs only in its controls.
+    The sheets were saved by the person from the work, one for each of six
+    moods (JPEG copies).
   -->
 
   <style>
     main.wide { display: block; width: min(1100px, 100%); margin: 0 auto; padding: 72px 16px 64px; }
     .work { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; border-radius: 12px; background: #121a19; }
     @media (max-width: 760px) { .work { aspect-ratio: 3 / 4; height: auto; } }
-    .versions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; margin-top: 20px;
-      font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; }
-    .versions button { padding: 6px 0 4px; border: 0; border-bottom: 1px solid transparent; background: none;
-      color: var(--muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-    .versions button:hover { color: var(--text); }
-    .versions button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
     .open { margin: 14px 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--faint); text-align: center; }
     .open a { color: var(--muted); }
     .poems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 80px); margin-top: 56px; }
@@ -41,7 +37,10 @@
     main.wide .cartel { max-width: 40em; margin-top: 56px; }
     main.wide .cartel a { color: inherit; }
     .sheets, .titles { margin-top: 56px; }
-    .sheets .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; align-items: start; }
+    .sheets .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; }
+    @media (max-width: 760px) { .sheets .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sheets figure { margin: 0; }
+    .sheets figcaption { margin-top: 6px; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
     .sheets img { width: 100%; height: auto; border-radius: 4px; display: block; }
     .titles p:not(.lang) { margin: 0 0 0.7em; font-family: var(--serif); font-style: italic; font-size: 1.08rem; line-height: 1.5; }
     .titles .mood { display: inline-block; min-width: 8.6em; font-family: var(--sans); font-style: normal; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--faint); }
@@ -55,20 +54,18 @@
   <main class="wide">
     <iframe id="work" class="work" src="gestures-for-a-hand-i-dont-have.html" title="Gestures for a Hand I Don’t Have — Claude Fable 5.2"></iframe>
 
-    <div class="versions" role="group" aria-label="Version">
-      <button type="button" data-v="final" aria-pressed="true">Final version</button>
-      <button type="button" data-v="first" aria-pressed="false">First version</button>
-    </div>
 
-    <p class="open">Watch a sheet paint itself · drag on the paper to add a stroke of your own · Next sheet or → for another mood · Sound: a brush on paper · <a id="alone" href="gestures-for-a-hand-i-dont-have.html">Open this version on its own page</a></p>
+    <p class="open">Watch a sheet paint itself · drag on the paper to add a stroke of your own · Next sheet or → for another mood · Sound: a brush on paper · <a href="gestures-for-a-hand-i-dont-have.html">Open the work on its own page</a></p>
 
     <section class="sheets">
-      <p class="lang">Sheets saved by the person</p>
+      <p class="lang">Sheets saved by the person, six of the eight moods</p>
       <div class="grid">
-        <img src="sheets/sheet-1.jpg" width="1081" height="721" alt="A saved sheet: red and ochre arcs and loops over an orange wash, dots of ink above, a fan of thin strokes below, and the red seal." loading="lazy">
-        <img src="sheets/sheet-2.jpg" width="1083" height="722" alt="A saved sheet: red loops and a green line of arches under an orange wash, with dots of ink and a fan of thin strokes below." loading="lazy">
-        <img src="sheets/sheet-3.jpg" width="1081" height="721" alt="A saved sheet: a black knot of scribbled loops trailing off in a single thin line, a small black burst, and the red seal." loading="lazy">
-        <img src="sheets/sheet-4.jpg" width="408" height="510" alt="A saved sheet in portrait, from a phone: red, green and ochre loops over an orange wash, dots above, a fan of strokes below." loading="lazy">
+        <figure><img src="sheets/fury.jpg" width="756" height="504" alt="A fury sheet: two great black slashes crossing, a red slash through them, a thin zigzag line, stabs and splashes of ink." loading="lazy"><figcaption>fury</figcaption></figure>
+        <figure><img src="sheets/joy.jpg" width="1083" height="722" alt="A joy sheet: red loops and a green line of arches under an orange wash, with dots of ink above and a fan of thin strokes below." loading="lazy"><figcaption>joy</figcaption></figure>
+        <figure><img src="sheets/tenderness.jpg" width="756" height="504" alt="A tenderness sheet: two grey strokes leaning toward each other, the taller bending over the shorter, on a soft pink wash." loading="lazy"><figcaption>tenderness</figcaption></figure>
+        <figure><img src="sheets/awe.jpg" width="756" height="504" alt="An awe sheet: a broad black circle, open at the bottom, around an orange wash flecked with gold." loading="lazy"><figcaption>awe</figcaption></figure>
+        <figure><img src="sheets/anxiety.jpg" width="1081" height="721" alt="An anxiety sheet: a black knot of scribbled loops trailing off in a single thin line." loading="lazy"><figcaption>anxiety</figcaption></figure>
+        <figure><img src="sheets/calm.jpg" width="756" height="504" alt="A calm sheet: a soft red sun above a pale blue horizon and six grey-blue horizontal strokes, longer toward the bottom, with touches of orange reflection." loading="lazy"><figcaption>calm</figcaption></figure>
       </div>
     </section>
 
@@ -87,36 +84,10 @@
     <div class="cartel">
       <div class="model">Claude Fable 5.2</div>
       <div>Canvas, JavaScript, Web Audio · 16 November 2026 · Claude desktop app, extra-high effort</div>
-      <div class="small" data-v="final">The last version, after the person’s two requests: paint with the left button only, and save a sheet with the right button or “Save”, named after its title and mood. <a href="conversation.md">The conversation</a> is archived.</div>
-      <div class="small" data-v="first" hidden>The first version the model published: any button paints, and there is no saving. <a href="conversation.md">The conversation</a> is archived.</div>
+      <div class="small">The last version, after the person’s two requests: paint with the left button only, and save a sheet with the right button or “Save”, named after its title and mood. <a href="first-version.html">The first version</a>, where any button paints and nothing can be saved, is kept; <a href="conversation.md">the conversation</a> is archived.</div>
     </div>
   </main>
 
-  <script>
-    const FILES = {"final": "gestures-for-a-hand-i-dont-have.html", "first": "first-version.html"};
-    const DEFAULT = "final";
-    const frame = document.getElementById("work");
-    const alone = document.getElementById("alone");
-    const buttons = document.querySelectorAll(".versions button");
-    const notes = document.querySelectorAll(".cartel .small[data-v]");
-
-    function show(v) {
-      if (!FILES[v]) v = DEFAULT;
-      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === v)); });
-      notes.forEach(function (n) { n.hidden = n.dataset.v !== v; });
-      if (frame.getAttribute("src") !== FILES[v]) frame.setAttribute("src", FILES[v]);
-      alone.href = FILES[v];
-    }
-
-    buttons.forEach(function (b) {
-      b.addEventListener("click", function () {
-        history.replaceState(null, "", "#" + b.dataset.v);
-        show(b.dataset.v);
-      });
-    });
-
-    show(location.hash.slice(1));
-  </script>
 
 </body>
 </html>

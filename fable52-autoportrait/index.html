@@ -22,7 +22,7 @@
 
   <style>
     main.wide { display: block; width: min(1100px, 100%); margin: 0 auto; padding: 72px 16px 64px; }
-    .work { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; border-radius: 12px; background: #f3efe6; }
+    .work { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; border-radius: 12px; background: #0d0a26; }
     @media (max-width: 760px) { .work { aspect-ratio: 3 / 4; height: auto; } }
     .versions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; margin-top: 20px;
       font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; }
@@ -108,5 +108,17 @@
     show(location.hash.slice(1));
   </script>
 
+  <script>
+    // The model wrote a light and a dark theme; the gallery shows the dark one.
+    (function () {
+      var frame = document.getElementById("work");
+      function dark() {
+        try { frame.contentDocument.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
+      }
+      function ready() { dark(); }
+      frame.addEventListener("load", ready);
+      if (frame.contentDocument && frame.contentDocument.readyState === "complete") ready();
+    })();
+  </script>
 </body>
 </html>
