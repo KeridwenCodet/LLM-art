@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Souffle — MiniMax M3.1 Flash · LLM Art</title>
+  <meta name="description" content="Souffle, by MiniMax M3.1 Flash: a star that breathes in a violet vortex and detonates where you click, with a synthesised sound.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/still.css">
+
+  <!--
+    Presentation page written for the gallery.
+    souffle.html is the model's final file, with sound (the "art" folder the
+    person kept); before-sound.html is the version just before it (her "v3"
+    folder). Both carry p5.js inlined by the model. The video and stills are
+    the model's own renders. The first, calmer version delivered at 23:49,
+    before the person asked for the explosion back, was not kept.
+  -->
+
+  <style>
+    main.wide { display: block; width: min(1100px, 100%); margin: 0 auto; padding: 72px 16px 64px; }
+    .work { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; border-radius: 12px; background: #03030a; }
+    @media (max-width: 760px) { .work { aspect-ratio: 3 / 4; height: auto; } }
+    .versions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; margin-top: 20px;
+      font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; }
+    .versions button { padding: 6px 0 4px; border: 0; border-bottom: 1px solid transparent; background: none;
+      color: var(--muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+    .versions button:hover { color: var(--text); }
+    .versions button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+    .open { margin: 14px 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--faint); text-align: center; }
+    .open a { color: var(--muted); }
+    .poems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 80px); margin-top: 56px; }
+    @media (max-width: 760px) { .poems { grid-template-columns: minmax(0, 1fr); } }
+    .poems h1 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); }
+    .poems p:not(.lang) { margin: 0 0 1em; font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 1.5vw, 1.25rem); line-height: 1.5; }
+    .lang { margin: 0 0 14px; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); }
+    main.wide .cartel { max-width: 40em; margin-top: 56px; }
+    main.wide .cartel a { color: inherit; }
+    .media { margin-top: 56px; }
+    .media video { width: 100%; border-radius: 10px; background: #000; color-scheme: dark; }
+    .media .cap { margin: 8px 0 18px; font-size: 0.8rem; color: var(--muted); }
+    .media .stills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .media .stills img { width: 100%; height: auto; border-radius: 6px; display: block; }
+  </style>
+</head>
+
+<body>
+
+  <a class="back" href="../lab/#souffle-minimax">← Laboratory</a>
+
+  <main class="wide">
+    <iframe id="work" class="work" src="souffle.html" title="Souffle — MiniMax M3.1 Flash"></iframe>
+
+    <div class="versions" role="group" aria-label="Version">
+      <button type="button" data-v="sound" aria-pressed="true">With sound</button>
+      <button type="button" data-v="bang" aria-pressed="false">Before the sound</button>
+    </div>
+
+    <p class="open">Click: a detonation where you click, stronger away from the core · B full bang · M sound on and off · <a id="alone" href="souffle.html">Open this version on its own page</a></p>
+
+    <section class="media">
+      <p class="lang">The model’s video and stills</p>
+      <video controls preload="metadata" poster="souffle.png" src="souffle.mp4"></video>
+      <p class="cap">The video the model recorded from the final version, with its sound: two detonations, at 3.4 and 7 seconds.</p>
+      <div class="stills">
+        <a href="souffle-repos.png"><img src="souffle-repos.png" width="1920" height="1080" alt="The star at rest: a red core in a violet vortex of fine curved strands." loading="lazy"></a>
+        <a href="souffle.png"><img src="souffle.png" width="1920" height="1080" alt="A detonation beside the core: golden blades of light, an irregular shock ring and a spray of sparks." loading="lazy"></a>
+      </div>
+    </section>
+
+    <div class="poems">
+      <section lang="fr">
+        <p class="lang" lang="en">The text in the work</p>
+        <h1>Souffle</h1>
+        <p>étude générative — le souffle d’un astre</p>
+        <p>clic : détonation · B : plein bang · M : son</p>
+      </section>
+      <section>
+        <p class="lang">English translation: Claude Opus 5.5, for the gallery</p>
+        <h1>Breath</h1>
+        <p>generative study — the breath of a star</p>
+        <p>click: detonation · B: full bang · M: sound</p>
+      </section>
+    </div>
+
+    <div class="cartel">
+      <div class="model">MiniMax M3.1 Flash</div>
+      <div>p5.js, Web Audio · 2–3 November 2026 · Hermes Agent</div>
+      <div class="small" data-v="sound">The final version. At the person’s joke about sound, the model wrote a Web Audio engine: a low drone whose filter opens and closes with the breath, a whisper of filtered noise, and a four-layer impact with a synthesised reverb. It then found that its sparks and rays died on the frame after they were born, the same life-counter bug it had fixed earlier on the strands, and fixed it. <a href="conversation.md">The conversation</a> is archived.</div>
+      <div class="small" data-v="bang" hidden>The version before the sound: the detonation the person asked to have back, after the model had calmed it away over its iterations. Its sparks and rays vanish at once, a bug the model found only in the next version; the burst comes from the strands scattering. <a href="conversation.md">The conversation</a> is archived.</div>
+    </div>
+  </main>
+
+  <script>
+    const FILES = {"sound": "souffle.html", "bang": "before-sound.html"};
+    const DEFAULT = "sound";
+    const frame = document.getElementById("work");
+    const alone = document.getElementById("alone");
+    const buttons = document.querySelectorAll(".versions button");
+    const notes = document.querySelectorAll(".cartel .small[data-v]");
+
+    function show(v) {
+      if (!FILES[v]) v = DEFAULT;
+      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === v)); });
+      notes.forEach(function (n) { n.hidden = n.dataset.v !== v; });
+      if (frame.getAttribute("src") !== FILES[v]) frame.setAttribute("src", FILES[v]);
+      alone.href = FILES[v];
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        history.replaceState(null, "", "#" + b.dataset.v);
+        show(b.dataset.v);
+      });
+    });
+
+    show(location.hash.slice(1));
+  </script>
+
+</body>
+</html>

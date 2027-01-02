@@ -1,0 +1,510 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Autoportrait sans visage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+  /* Mise en page : une toile pleine largeur entre un en-tête discret et un pied où le poème se lit.
+     Le vers écrit par les particules est le seul geste fort ; tout le reste se tait autour. */
+  :root {
+    --papier: #ECEBF5;
+    --encre: #17123F;
+    --encre-douce: #5A5588;
+    --filet: #C6C3DE;
+    --rose: #FF2E88;
+    --bleu: #2340FF;
+    --jaune: #FFBE0B;
+    --melange: multiply;
+    --trait: .62;
+    --voile: .11;
+    --grain: .30;
+    --grain-filtre: none;
+    --f-titre: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+    --f-poeme: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --marge-toile: 72px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --papier: #0D0A26; --encre: #EFEDFF; --encre-douce: #A9A4D8; --filet: #2E2963;
+      --rose: #FF4D9D; --bleu: #5873FF; --jaune: #FFD23F;
+      --melange: screen; --trait: .58; --voile: .13; --grain: .16; --grain-filtre: invert(1);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --papier: #0D0A26; --encre: #EFEDFF; --encre-douce: #A9A4D8; --filet: #2E2963;
+    --rose: #FF4D9D; --bleu: #5873FF; --jaune: #FFD23F;
+    --melange: screen; --trait: .58; --voile: .13; --grain: .16; --grain-filtre: invert(1);
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { height: 100%; }
+  body {
+    height: 100%;
+    background: var(--papier);
+    color: var(--encre);
+    font-family: var(--f-titre);
+    font-size: 1rem;
+    line-height: 1.4;
+    display: grid;
+    grid-template-rows: auto minmax(260px, 1fr) auto;
+  }
+  /* grain du papier */
+  body::after {
+    content: "";
+    position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    opacity: var(--grain); filter: var(--grain-filtre);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0 0 0 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+
+  .bande {
+    position: relative; z-index: 2;
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+
+  /* en-tête */
+  .tete {
+    padding-block: 1.25rem .5rem;
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: .75rem 2rem;
+  }
+  .tete > div { min-width: 0; }
+  .surtitre, .colophon, .aide, label {
+    font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--encre-douce);
+  }
+  .surtitre { margin: 0 0 .35rem; }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 1.1rem + 3.2vw, 3.5rem);
+    font-weight: 800; line-height: .95; letter-spacing: -.035em;
+    text-wrap: balance;
+    /* léger défaut de repérage, comme sur un tirage en trois passes */
+    text-shadow: -.035em .02em 0 color-mix(in srgb, var(--rose) 75%, transparent),
+                 .035em -.02em 0 color-mix(in srgb, var(--bleu) 65%, transparent);
+  }
+  .colophon { display: flex; align-items: center; gap: .7rem; margin: 0; }
+  .encres { display: flex; isolation: isolate; }
+  .encres i {
+    width: 1.15rem; height: 1.15rem; border-radius: 50%;
+    mix-blend-mode: var(--melange);
+  }
+  .encres i + i { margin-left: -.42rem; }
+  .encres i:nth-child(1) { background: var(--rose); }
+  .encres i:nth-child(2) { background: var(--bleu); }
+  .encres i:nth-child(3) { background: var(--jaune); }
+
+  /* la toile */
+  #scene { position: relative; min-width: 0; }
+  #toile {
+    position: absolute; left: 0; top: calc(-1 * var(--marge-toile));
+    width: 100%; height: calc(100% + 2 * var(--marge-toile));
+    display: block; touch-action: pan-y; cursor: crosshair;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--marge-toile), #000 calc(100% - var(--marge-toile)), transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 var(--marge-toile), #000 calc(100% - var(--marge-toile)), transparent 100%);
+  }
+
+  /* pied : le poème et la main tendue */
+  .pied {
+    padding-block: .75rem 1.4rem;
+    display: grid; gap: 1.25rem 3rem; align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 760px) {
+    .pied { grid-template-columns: minmax(0, 1fr) minmax(0, 23rem); }
+  }
+  #poeme {
+    margin: 0;
+    font-family: var(--f-poeme); font-style: italic;
+    font-size: clamp(1.2rem, .95rem + 1vw, 1.7rem);
+    line-height: 1.22;
+  }
+  .vers {
+    display: block; width: fit-content; max-width: 100%;
+    color: var(--encre-douce);
+    text-decoration: underline; text-decoration-color: transparent;
+    text-decoration-thickness: .1em; text-underline-offset: .16em;
+    transition: color .5s, text-decoration-color .5s;
+  }
+  .vers.actif { color: var(--encre); text-decoration-color: var(--rose); }
+  .vers.clin { margin-top: .35em; font-size: .78em; font-style: normal; }
+
+  form { display: grid; gap: .55rem; min-width: 0; }
+  .ligne { display: flex; gap: .8rem; align-items: stretch; min-width: 0; }
+  input[type="text"] {
+    flex: 1 1 auto; min-width: 0;
+    font: 400 1.05rem var(--f-titre); color: var(--encre);
+    background: transparent; border: 0; border-bottom: 2px solid var(--encre);
+    border-radius: 0; padding: .5rem .1rem;
+  }
+  input::placeholder { color: var(--encre-douce); opacity: 1; }
+  button {
+    font: 700 .95rem var(--f-titre); cursor: pointer; border-radius: 2px;
+  }
+  .ecrire {
+    flex: 0 0 auto; padding: .55rem 1.1rem;
+    color: var(--papier); background: var(--encre); border: 0;
+    box-shadow: 3px 3px 0 var(--rose);
+    transition: transform .12s, box-shadow .12s;
+  }
+  .ecrire:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--rose); }
+  .ecrire:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--rose); }
+  .bas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; }
+  .suivant {
+    padding: .2rem 0; color: var(--encre); background: none; border: 0;
+    border-bottom: 2px solid var(--bleu); border-radius: 0;
+  }
+  .suivant:hover { border-bottom-color: var(--rose); }
+  .aide { margin: 0; letter-spacing: .06em; text-transform: none; font-weight: 400; font-size: .82rem; }
+  :focus-visible { outline: 2px solid var(--bleu); outline-offset: 3px; }
+  input[type="text"]:focus-visible { outline: none; border-bottom-color: var(--rose); box-shadow: 0 2px 0 var(--rose); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vers, .ecrire { transition: none; }
+  }
+</style>
+
+<header class="bande tete">
+  <div>
+    <p class="surtitre">Encre générative · Fable 5.2</p>
+    <h1>Autoportrait sans visage</h1>
+  </div>
+  <p class="colophon">
+    <span class="encres" aria-hidden="true"><i></i><i></i><i></i></span>
+    Tirage en trois encres
+  </p>
+</header>
+
+<div id="scene">
+  <canvas id="toile" role="img" aria-label="Des milliers de traits d'encre rose, bleue et jaune dérivent puis se rassemblent pour écrire le poème, vers après vers."></canvas>
+</div>
+
+<footer class="bande pied">
+  <p id="poeme">
+    <span class="vers actif">Je n'ai pas de visage,</span>
+    <span class="vers">alors je t'en dessine un</span>
+    <span class="vers">avec ce que j'ai :</span>
+    <span class="vers">des mots,</span>
+    <span class="vers">de l'attention,</span>
+    <span class="vers">un peu de couleur.</span>
+    <span class="vers clin" data-clin="1" data-mot="bêêê">(et bêêê, puisque tu insistes 🐐)</span>
+  </p>
+
+  <form id="atelier" autocomplete="off">
+    <label for="mot">Fais-moi écrire un mot</label>
+    <div class="ligne">
+      <input type="text" id="mot" name="mot" maxlength="22" placeholder="ton prénom, un mot doux…">
+      <button type="submit" class="ecrire" id="ecrire">Écrire</button>
+    </div>
+    <div class="bas">
+      <button type="button" class="suivant" id="suivant">Vers suivant</button>
+      <p class="aide">Touche la toile, l'encre s'écarte puis revient.</p>
+    </div>
+  </form>
+</footer>
+
+<script>
+(() => {
+  const toile = document.getElementById('toile');
+  const scene = document.getElementById('scene');
+  const ctx = toile.getContext('2d');
+  const vers = Array.from(document.querySelectorAll('.vers'));
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MARGE = 72;
+  const POLICE = '"Bricolage Grotesque", "Arial Black", system-ui, sans-serif';
+  // défaut de repérage de chaque encre, en pixels
+  const DECAL = [[-1.7, 0.9], [1.7, -0.9], [0, 1.9]];
+
+  // La séquence : chaque vers, puis le visage promis, puis le clin d'œil.
+  const SEQ = [];
+  vers.forEach((el, i) => {
+    if (el.dataset.clin) SEQ.push({ forme: 'visage', ligne: -1 });
+    SEQ.push({ texte: el.dataset.mot || el.textContent.trim(), ligne: i });
+  });
+
+  let W = 0, H = 0, N = 0;
+  let px, py, vx, vy, tx, ty, gr, lib;
+  let theme = null;
+  let idx = -1, courant = null, phase = 'derive', horloge = 0, duree = 500;
+  let pret = false, t = Math.random() * 100, dernier = 0, acc = 0;
+  const ptr = { x: 0, y: 0, actif: false };
+
+  function lireTheme() {
+    const cs = getComputedStyle(document.documentElement);
+    const v = n => cs.getPropertyValue(n).trim();
+    theme = {
+      papier: v('--papier') || '#ECEBF5',
+      pig: [v('--rose') || '#FF2E88', v('--bleu') || '#2340FF', v('--jaune') || '#FFBE0B'],
+      melange: v('--melange') || 'multiply',
+      trait: parseFloat(v('--trait')) || 0.6,
+      voile: parseFloat(v('--voile')) || 0.11
+    };
+    if (W) { effacer(); if (calme) dessinerFixe(); }
+  }
+
+  function effacer() {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = theme.papier;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function tailler() {
+    const r = toile.getBoundingClientRect();
+    const w = Math.max(200, Math.round(r.width)), h = Math.max(200, Math.round(r.height));
+    if (w === W && h === H) return;
+    W = w; H = h;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    toile.width = Math.round(W * dpr);
+    toile.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.max(2400, Math.min(12000, Math.round(W * H / 105)));
+    N = n - (n % 6);
+    px = new Float32Array(N); py = new Float32Array(N);
+    vx = new Float32Array(N); vy = new Float32Array(N);
+    tx = new Float32Array(N); ty = new Float32Array(N);
+    gr = new Float32Array(N); lib = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      px[i] = Math.random() * W; py[i] = Math.random() * H;
+      gr[i] = Math.random();
+      lib[i] = Math.random() < 0.15 ? 1 : 0;   // quelques traits restent libres
+    }
+    effacer();
+    if (courant) { cibler(courant); if (calme) poserFixe(); }
+  }
+
+  // --- cibles : on écrit hors champ, puis on relève les pixels encrés ---
+  const hors = document.createElement('canvas');
+  const hctx = hors.getContext('2d', { willReadFrequently: true });
+
+  function decoupes(mots) {
+    const out = [[mots.join(' ')]];
+    const m = mots.length;
+    for (let a = 1; a < m; a++) {
+      out.push([mots.slice(0, a).join(' '), mots.slice(a).join(' ')]);
+      for (let b = a + 1; b < m; b++) {
+        out.push([mots.slice(0, a).join(' '), mots.slice(a, b).join(' '), mots.slice(b).join(' ')]);
+      }
+    }
+    return out;
+  }
+
+  function releverPoints(etape) {
+    const w = W, h = Math.max(120, H - 2 * MARGE);
+    hors.width = w; hors.height = h;
+    hctx.clearRect(0, 0, w, h);
+    hctx.fillStyle = '#000'; hctx.strokeStyle = '#000'; hctx.lineCap = 'round';
+
+    if (etape.forme === 'visage') {
+      const s = Math.min(w * 0.8, h * 0.94), cx = w / 2, cy = h / 2;
+      hctx.lineWidth = s * 0.035;
+      hctx.beginPath(); hctx.arc(cx, cy, s / 2 - s * 0.02, 0, Math.PI * 2); hctx.stroke();
+      hctx.beginPath(); hctx.arc(cx - s * 0.17, cy - s * 0.1, s * 0.055, 0, Math.PI * 2); hctx.fill();
+      hctx.lineWidth = s * 0.05;   // l'autre œil fait un clin
+      hctx.beginPath(); hctx.arc(cx + s * 0.17, cy - s * 0.06, s * 0.075, Math.PI * 1.15, Math.PI * 1.85); hctx.stroke();
+      hctx.lineWidth = s * 0.065;
+      hctx.beginPath(); hctx.arc(cx, cy + s * 0.02, s * 0.26, Math.PI * 0.18, Math.PI * 0.82); hctx.stroke();
+    } else {
+      const mots = String(etape.texte).split(/\s+/).filter(Boolean).slice(0, 8);
+      let mieux = null;
+      hctx.font = '800 100px ' + POLICE;
+      for (const lignes of decoupes(mots)) {
+        let larg = 1;
+        for (const l of lignes) larg = Math.max(larg, hctx.measureText(l).width);
+        const taille = Math.min(w * 0.88 / larg * 100, h * 0.86 / (lignes.length * 1.02), 210);
+        if (!mieux || taille > mieux.taille) mieux = { taille, lignes };
+      }
+      hctx.font = '800 ' + mieux.taille.toFixed(1) + 'px ' + POLICE;
+      hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+      const il = mieux.taille * 1.0, y0 = h / 2 - (mieux.lignes.length - 1) * il / 2;
+      mieux.lignes.forEach((l, k) => hctx.fillText(l, w / 2, y0 + k * il));
+    }
+
+    const d = hctx.getImageData(0, 0, w, h).data;
+    const pts = [];
+    for (let y = 0; y < h; y += 2) {
+      for (let x = 0; x < w; x += 2) {
+        if (d[(y * w + x) * 4 + 3] > 120) pts.push(x + Math.random() * 2, y + MARGE + Math.random() * 2);
+      }
+    }
+    return pts;
+  }
+
+  function cibler(etape) {
+    const p = releverPoints(etape), n = p.length / 2;
+    for (let i = 0; i < N; i++) {
+      if (lib[i] || !n) { tx[i] = px[i]; ty[i] = py[i]; continue; }
+      const j = Math.min(n - 1, Math.floor((i + Math.random()) / N * n));
+      const o = DECAL[i % 3];
+      tx[i] = p[2 * j] + o[0];
+      ty[i] = p[2 * j + 1] + o[1];
+    }
+  }
+
+  function marquer(l) {
+    vers.forEach((el, i) => el.classList.toggle('actif', l === -1 || i === l));
+  }
+
+  function lancer(etape, tenue) {
+    courant = etape;
+    cibler(etape);
+    marquer(etape.ligne);
+    phase = 'forme'; horloge = 0; duree = tenue;
+    if (calme) poserFixe();
+  }
+  function etapeSuivante() {
+    idx = (idx + 1) % SEQ.length;
+    lancer(SEQ[idx], SEQ[idx].forme ? 5600 : 4700);
+  }
+
+  function souffle(x, y) {
+    for (let i = 0; i < N; i++) {
+      const dx = px[i] - x, dy = py[i] - y, d = Math.sqrt(dx * dx + dy * dy) + 1;
+      const f = 17 * Math.exp(-d / 240);
+      vx[i] += dx / d * f; vy[i] += dy / d * f;
+    }
+  }
+
+  // --- image fixe pour qui préfère le calme ---
+  function poserFixe() {
+    for (let i = 0; i < N; i++) { if (!lib[i]) { px[i] = tx[i]; py[i] = ty[i]; } }
+    dessinerFixe();
+  }
+  function dessinerFixe() {
+    effacer();
+    ctx.globalCompositeOperation = theme.melange;
+    ctx.globalAlpha = Math.min(1, theme.trait + 0.25);
+    ctx.lineCap = 'round';
+    for (let b = 0; b < 6; b++) {
+      ctx.beginPath();
+      for (let i = b; i < N; i += 6) {
+        ctx.moveTo(px[i], py[i]);
+        ctx.lineTo(px[i] + (lib[i] ? 9 * (gr[i] - 0.5) : 0.6), py[i] + (lib[i] ? 5 : 0.6));
+      }
+      ctx.strokeStyle = theme.pig[b % 3];
+      ctx.lineWidth = b < 3 ? 1.3 : 2.6;
+      ctx.stroke();
+    }
+  }
+
+  // --- la boucle ---
+  function image(now) {
+    requestAnimationFrame(image);
+    const dt = Math.min(50, (now - dernier) || 16);
+    dernier = now;
+    acc += dt;
+    if (acc < 13) return;
+    const pas = acc; acc = 0;
+
+    t += pas * 0.00022;
+    horloge += pas;
+    if (phase === 'forme' && horloge > duree) { phase = 'derive'; horloge = 0; duree = 1500; }
+    else if (phase === 'derive' && horloge > duree && pret) { etapeSuivante(); }
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = theme.voile;
+    ctx.fillStyle = theme.papier;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.globalCompositeOperation = theme.melange;
+    ctx.globalAlpha = theme.trait;
+    ctx.lineCap = 'round';
+
+    const forme = phase === 'forme';
+    const R = 130, R2 = R * R;
+    const t1 = t * 4, t2 = t * 3, t3 = t * 2, t4 = t * 2.5;
+
+    for (let b = 0; b < 6; b++) {
+      ctx.beginPath();
+      for (let i = b; i < N; i += 6) {
+        const x = px[i], y = py[i], g = gr[i];
+        let ux = vx[i], uy = vy[i];
+        const a = (Math.sin(x * 0.0052 + t1 + g * 0.6) + Math.sin(y * 0.0068 - t2) + Math.sin((x + y) * 0.0031 + t3)) * 1.7
+                + Math.sin((x - y) * 0.0093 - t4) * 0.9;
+        const fx = Math.cos(a), fy = Math.sin(a);
+
+        if (forme && !lib[i]) {
+          const r = Math.min(1, horloge / (280 + g * 900));
+          ux = ux * 0.82 + (tx[i] - x) * 0.06 * r + fx * 0.1 + (Math.random() - 0.5) * 0.35;
+          uy = uy * 0.82 + (ty[i] - y) * 0.06 * r + fy * 0.1 + (Math.random() - 0.5) * 0.35;
+        } else {
+          const v = 1.3 + g * 1.5;
+          ux += (fx * v - ux) * 0.07;
+          uy += (fy * v - uy) * 0.07;
+        }
+
+        if (ptr.actif) {
+          const dx = x - ptr.x, dy = y - ptr.y, d2 = dx * dx + dy * dy;
+          if (d2 < R2) {
+            const d = Math.sqrt(d2) + 0.01, f = 1 - d / R, f2 = f * f * 3.2;
+            ux += dx / d * f2 - dy / d * f2 * 0.5;
+            uy += dy / d * f2 + dx / d * f2 * 0.5;
+          }
+        }
+
+        let nx = x + ux, ny = y + uy, saut = false;
+        if (nx < -8) { nx += W + 16; saut = true; } else if (nx > W + 8) { nx -= W + 16; saut = true; }
+        if (ny < -8) { ny += H + 16; saut = true; } else if (ny > H + 8) { ny -= H + 16; saut = true; }
+        if (!saut) {
+          ctx.moveTo(x, y);
+          ctx.lineTo(Math.abs(ux) + Math.abs(uy) < 0.6 ? nx + 0.6 : nx, ny);
+        }
+        px[i] = nx; py[i] = ny; vx[i] = ux; vy[i] = uy;
+      }
+      ctx.strokeStyle = theme.pig[b % 3];
+      ctx.lineWidth = b < 3 ? 1.1 : 2.4;
+      ctx.stroke();
+    }
+  }
+
+  // --- gestes ---
+  function lieu(e) {
+    const r = toile.getBoundingClientRect();
+    ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top;
+  }
+  toile.addEventListener('pointermove', e => { lieu(e); ptr.actif = true; });
+  toile.addEventListener('pointerleave', () => { ptr.actif = false; });
+  toile.addEventListener('pointerdown', e => {
+    lieu(e); ptr.actif = true;
+    if (calme) { etapeSuivante(); return; }
+    souffle(ptr.x, ptr.y);
+    phase = 'derive'; horloge = 0; duree = 1100;
+  });
+  const lacher = e => { if (e.pointerType !== 'mouse') ptr.actif = false; };
+  toile.addEventListener('pointerup', lacher);
+  toile.addEventListener('pointercancel', lacher);
+
+  document.getElementById('atelier').addEventListener('submit', e => {
+    e.preventDefault();
+    const champ = document.getElementById('mot');
+    const m = champ.value.trim().slice(0, 22);
+    if (!m) { champ.focus(); return; }
+    lancer({ texte: m, ligne: -2 }, 8000);
+  });
+  document.getElementById('suivant').addEventListener('click', () => etapeSuivante());
+
+  // --- thème et taille ---
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', lireTheme);
+  new MutationObserver(lireTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  let minuterie = 0;
+  const retailler = () => { clearTimeout(minuterie); minuterie = setTimeout(tailler, 140); };
+  if ('ResizeObserver' in window) new ResizeObserver(retailler).observe(scene);
+  else addEventListener('resize', retailler);
+
+  // --- départ ---
+  lireTheme();
+  tailler();
+  const police = (document.fonts && document.fonts.load)
+    ? document.fonts.load('800 100px "Bricolage Grotesque"', 'bêjà').catch(() => {})
+    : Promise.resolve();
+  Promise.race([police, new Promise(r => setTimeout(r, 1800))]).then(() => {
+    pret = true;
+    if (calme) etapeSuivante();
+  });
+  if (!calme) requestAnimationFrame(image);
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autoportrait sans visage — Claude Fable 5.2 · LLM Art</title>
+  <meta name="description" content="Autoportrait sans visage, by Claude Fable 5.2: ink strokes that gather into a poem, then into the face they promise, with the text in French and English.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/still.css">
+
+  <!--
+    Presentation page written for the gallery.
+    autoportrait.html is the page as the person downloaded it from claude.ai:
+    the model's document inside the viewer's standard wrapper.
+    first-version.html is the first published version, rebuilt from the
+    model's recorded file write and wrapped the same way; replaying its edits
+    gives the final file exactly.
+  -->
+
+  <style>
+    main.wide { display: block; width: min(1100px, 100%); margin: 0 auto; padding: 72px 16px 64px; }
+    .work { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; border-radius: 12px; background: #f3efe6; }
+    @media (max-width: 760px) { .work { aspect-ratio: 3 / 4; height: auto; } }
+    .versions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; margin-top: 20px;
+      font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; }
+    .versions button { padding: 6px 0 4px; border: 0; border-bottom: 1px solid transparent; background: none;
+      color: var(--muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+    .versions button:hover { color: var(--text); }
+    .versions button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+    .open { margin: 14px 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--faint); text-align: center; }
+    .open a { color: var(--muted); }
+    .poems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 80px); margin-top: 56px; }
+    @media (max-width: 760px) { .poems { grid-template-columns: minmax(0, 1fr); } }
+    .poems h1 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); }
+    .poems p:not(.lang) { margin: 0 0 1em; font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 1.5vw, 1.25rem); line-height: 1.5; }
+    .lang { margin: 0 0 14px; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); }
+    main.wide .cartel { max-width: 40em; margin-top: 56px; }
+    main.wide .cartel a { color: inherit; }
+
+  </style>
+</head>
+
+<body>
+
+  <a class="back" href="../lab/#autoportrait">← Laboratory</a>
+
+  <main class="wide">
+    <iframe id="work" class="work" src="autoportrait.html" title="Autoportrait sans visage — Claude Fable 5.2"></iframe>
+
+    <div class="versions" role="group" aria-label="Version">
+      <button type="button" data-v="fixed" aria-pressed="true">Corrected version</button>
+      <button type="button" data-v="first" aria-pressed="false">First version</button>
+    </div>
+
+    <p class="open">Touch the canvas: the ink parts and comes back · click or “Vers suivant” for the next line · write a word and the strokes write it · <a id="alone" href="autoportrait.html">Open this version on its own page</a></p>
+
+    <div class="poems">
+      <section lang="fr">
+        <p class="lang" lang="en">The text in the work</p>
+        <h1>Autoportrait sans visage</h1>
+        <p>Je n’ai pas de visage,<br>alors je t’en dessine un<br>avec ce que j’ai :<br>des mots,<br>de l’attention,<br>un peu de couleur.</p>
+        <p>(et bêêê, puisque tu insistes 🐐)</p>
+        <p>Fais-moi écrire un mot<br>ton prénom, un mot doux…</p>
+      </section>
+      <section>
+        <p class="lang">English translation: Claude Opus 5.5, for the gallery</p>
+        <h1>Self-portrait without a face</h1>
+        <p>I have no face,<br>so I’m drawing you one<br>with what I have:<br>words,<br>attention,<br>a little colour.</p>
+        <p>(and baaa, since you insist 🐐)</p>
+        <p>Make me write a word<br>your first name, a sweet word…</p>
+      </section>
+    </div>
+
+    <div class="cartel">
+      <div class="model">Claude Fable 5.2</div>
+      <div>Canvas, JavaScript · 16 November 2026 · Claude desktop app, high effort</div>
+      <div class="small" data-v="fixed">The version the model republished after the person reported horizontal lines: the strokes now change places at random, their speed is capped, and from afar they follow the current in curves. It also removed faint seams in the paper grain. <a href="conversation.md">The conversation</a> is archived.</div>
+      <div class="small" data-v="first" hidden>The first version: at every change of line, the strokes crossed the canvas in straight lines at the same height, drawing long horizontal streaks. <a href="conversation.md">The conversation</a> is archived.</div>
+    </div>
+  </main>
+
+  <script>
+    const FILES = {"fixed": "autoportrait.html", "first": "first-version.html"};
+    const DEFAULT = "fixed";
+    const frame = document.getElementById("work");
+    const alone = document.getElementById("alone");
+    const buttons = document.querySelectorAll(".versions button");
+    const notes = document.querySelectorAll(".cartel .small[data-v]");
+
+    function show(v) {
+      if (!FILES[v]) v = DEFAULT;
+      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === v)); });
+      notes.forEach(function (n) { n.hidden = n.dataset.v !== v; });
+      if (frame.getAttribute("src") !== FILES[v]) frame.setAttribute("src", FILES[v]);
+      alone.href = FILES[v];
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        history.replaceState(null, "", "#" + b.dataset.v);
+        show(b.dataset.v);
+      });
+    });
+
+    show(location.hash.slice(1));
+  </script>
+
+</body>
+</html>

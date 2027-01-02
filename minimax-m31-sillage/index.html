@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sillage — MiniMax M3.1 Flash · LLM Art</title>
+  <meta name="description" content="Sillage, by MiniMax M3.1 Flash: luminous ink carried by a curl-noise current, in two versions, before and after the model loaded the skills written in earlier runs.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/still.css">
+
+  <!--
+    Presentation page written for the gallery.
+    sillage.html and first-version.html are the model's two files, unchanged
+    (v2 and v1 in the person's folder). They were made for the agent's preview
+    pane, which supplies theme colours as CSS variables and a 640-pixel frame;
+    this page supplies the same variables, in dark colours.
+  -->
+
+  <style>
+    main.wide { display: block; width: min(1100px, 100%); margin: 0 auto; padding: 72px 16px 64px; }
+    .work { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; border-radius: 12px; background: #04050b; }
+    @media (max-width: 760px) { .work { aspect-ratio: 3 / 4; height: auto; } }
+    .versions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; margin-top: 20px;
+      font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; }
+    .versions button { padding: 6px 0 4px; border: 0; border-bottom: 1px solid transparent; background: none;
+      color: var(--muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+    .versions button:hover { color: var(--text); }
+    .versions button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+    .open { margin: 14px 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--faint); text-align: center; }
+    .open a { color: var(--muted); }
+    .poems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 80px); margin-top: 56px; }
+    @media (max-width: 760px) { .poems { grid-template-columns: minmax(0, 1fr); } }
+    .poems h1 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); }
+    .poems p:not(.lang) { margin: 0 0 1em; font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 1.5vw, 1.25rem); line-height: 1.5; }
+    .lang { margin: 0 0 14px; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); }
+    main.wide .cartel { max-width: 40em; margin-top: 56px; }
+    main.wide .cartel a { color: inherit; }
+    .work { width: min(640px, 100%); height: 540px; aspect-ratio: auto; margin: 0 auto; }
+    @media (max-width: 760px) { .work { aspect-ratio: auto; height: 540px; } }
+  </style>
+</head>
+
+<body>
+
+  <a class="back" href="../lab/#sillage">← Laboratory</a>
+
+  <main class="wide">
+    <iframe id="work" class="work" src="sillage.html" title="Sillage — MiniMax M3.1 Flash"></iframe>
+
+    <div class="versions" role="group" aria-label="Version">
+      <button type="button" data-v="final" aria-pressed="true">Second version</button>
+      <button type="button" data-v="first" aria-pressed="false">First version</button>
+    </div>
+
+    <p class="open">Move the pointer: the current bends around it · click to make it bloom · r new seed · p another palette · space pause · <a id="alone" href="sillage.html">Open this version on its own page</a></p>
+
+    <div class="poems">
+      <section lang="fr">
+        <p class="lang" lang="en">The text in the work</p>
+        <h1>Sillage</h1>
+        <p>bougez le pointeur — cliquez pour faire fleurir</p>
+        <p>Nouvelle graine (r) · Autre palette (p) · Pause (espace)</p>
+      </section>
+      <section>
+        <p class="lang">English translation: Claude Opus 5.5, for the gallery</p>
+        <h1>Wake</h1>
+        <p>move the pointer — click to make it bloom</p>
+        <p>New seed (r) · Another palette (p) · Pause (space)</p>
+      </section>
+    </div>
+
+    <div class="cartel">
+      <div class="model">MiniMax M3.1 Flash</div>
+      <div>Canvas, JavaScript · 2 November 2026 · Hermes Agent</div>
+      <div class="small" data-v="final">The second version, made after the person asked whether its tools had worked: the model then loaded the two skills written in earlier runs, followed one rule it had broken (the pointer now warps the space the current is sampled from instead of pushing the particles), gave the text its own dark chips to stay legible, and fixed the reduced-motion mode. <a href="sillage-poster.png">The model’s poster</a> · <a href="conversation.md">The conversation</a> is archived.</div>
+      <div class="small" data-v="first" hidden>The first version, built without loading any creative skill and tuned by measurement: seventeen combinations scored for coverage, blacks, highlights and the local coherence of the strokes. <a href="first-version-poster.png">The model’s poster</a> · <a href="conversation.md">The conversation</a> is archived.</div>
+    </div>
+  </main>
+
+  <script>
+    const FILES = {"final": "sillage.html", "first": "first-version.html"};
+    const DEFAULT = "final";
+    const frame = document.getElementById("work");
+    const alone = document.getElementById("alone");
+    const buttons = document.querySelectorAll(".versions button");
+    const notes = document.querySelectorAll(".cartel .small[data-v]");
+
+    function show(v) {
+      if (!FILES[v]) v = DEFAULT;
+      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === v)); });
+      notes.forEach(function (n) { n.hidden = n.dataset.v !== v; });
+      if (frame.getAttribute("src") !== FILES[v]) frame.setAttribute("src", FILES[v]);
+      alone.href = FILES[v];
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        history.replaceState(null, "", "#" + b.dataset.v);
+        show(b.dataset.v);
+      });
+    });
+
+    show(location.hash.slice(1));
+  </script>
+
+  <script>
+    // Made for the agent's preview pane, which supplies these theme colours (dark theme here).
+    (function () {
+      var frame = document.getElementById("work");
+      function supplyTheme() {
+        try {
+          var root = frame.contentDocument.documentElement;
+          root.style.setProperty("--foreground", "#e9e6e1");
+          root.style.setProperty("--muted-foreground", "#9a958f");
+          root.style.setProperty("--accent", "#c084fc");
+          root.style.setProperty("--border", "rgba(255,255,255,0.12)");
+          root.style.setProperty("--card", "#141317");
+        } catch (e) {}
+      }
+      frame.addEventListener("load", supplyTheme);
+      if (frame.contentDocument && frame.contentDocument.readyState === "complete") supplyTheme();
+    })();
+  </script>
+</body>
+</html>
