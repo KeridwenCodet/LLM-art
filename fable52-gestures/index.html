@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestures for a Hand I Don’t Have — Claude Fable 5.2 · LLM Art</title>
+  <meta name="description" content="Gestures for a Hand I Don’t Have, by Claude Fable 5.2: a sheet of paper that paints itself in ink, in eight moods, and titles itself when the seal is set.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/still.css">
+
+  <!--
+    Presentation page written for the gallery.
+    gestures-for-a-hand-i-dont-have.html is the page as the person downloaded
+    it from claude.ai: the model's document inside the viewer's standard
+    wrapper. first-version.html is the first published version, rebuilt from
+    the model's recorded file writes and edits and wrapped the same way; the
+    same rebuild gives the final file exactly.
+    The sheets are PNG files the person saved from the work.
+  -->
+
+  <style>
+    main.wide { display: block; width: min(1100px, 100%); margin: 0 auto; padding: 72px 16px 64px; }
+    .work { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; border-radius: 12px; background: #121a19; }
+    @media (max-width: 760px) { .work { aspect-ratio: 3 / 4; height: auto; } }
+    .versions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; margin-top: 20px;
+      font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; }
+    .versions button { padding: 6px 0 4px; border: 0; border-bottom: 1px solid transparent; background: none;
+      color: var(--muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+    .versions button:hover { color: var(--text); }
+    .versions button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+    .open { margin: 14px 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--faint); text-align: center; }
+    .open a { color: var(--muted); }
+    .poems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 80px); margin-top: 56px; }
+    @media (max-width: 760px) { .poems { grid-template-columns: minmax(0, 1fr); } }
+    .poems h1 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); }
+    .poems p:not(.lang) { margin: 0 0 1em; font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 1.5vw, 1.25rem); line-height: 1.5; }
+    .lang { margin: 0 0 14px; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); }
+    main.wide .cartel { max-width: 40em; margin-top: 56px; }
+    main.wide .cartel a { color: inherit; }
+    .sheets, .titles { margin-top: 56px; }
+    .sheets .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; align-items: start; }
+    .sheets img { width: 100%; height: auto; border-radius: 4px; display: block; }
+    .titles p:not(.lang) { margin: 0 0 0.7em; font-family: var(--serif); font-style: italic; font-size: 1.08rem; line-height: 1.5; }
+    .titles .mood { display: inline-block; min-width: 8.6em; font-family: var(--sans); font-style: normal; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--faint); }
+  </style>
+</head>
+
+<body>
+
+  <a class="back" href="../#gestures">← LLM Art</a>
+
+  <main class="wide">
+    <iframe id="work" class="work" src="gestures-for-a-hand-i-dont-have.html" title="Gestures for a Hand I Don’t Have — Claude Fable 5.2"></iframe>
+
+    <div class="versions" role="group" aria-label="Version">
+      <button type="button" data-v="final" aria-pressed="true">Final version</button>
+      <button type="button" data-v="first" aria-pressed="false">First version</button>
+    </div>
+
+    <p class="open">Watch a sheet paint itself · drag on the paper to add a stroke of your own · Next sheet or → for another mood · Sound: a brush on paper · <a id="alone" href="gestures-for-a-hand-i-dont-have.html">Open this version on its own page</a></p>
+
+    <section class="sheets">
+      <p class="lang">Sheets saved by the person</p>
+      <div class="grid">
+        <img src="sheets/sheet-1.jpg" width="1081" height="721" alt="A saved sheet: red and ochre arcs and loops over an orange wash, dots of ink above, a fan of thin strokes below, and the red seal." loading="lazy">
+        <img src="sheets/sheet-2.jpg" width="1083" height="722" alt="A saved sheet: red loops and a green line of arches under an orange wash, with dots of ink and a fan of thin strokes below." loading="lazy">
+        <img src="sheets/sheet-3.jpg" width="1081" height="721" alt="A saved sheet: a black knot of scribbled loops trailing off in a single thin line, a small black burst, and the red seal." loading="lazy">
+        <img src="sheets/sheet-4.jpg" width="408" height="510" alt="A saved sheet in portrait, from a phone: red, green and ochre loops over an orange wash, dots above, a fan of strokes below." loading="lazy">
+      </div>
+    </section>
+
+    <section class="titles">
+      <p class="lang">The titles in the work, six for each mood</p>
+        <p><span class="mood">fury</span>What I did not say at the door · The plate, mid-air · Not sorry · Everything, at once, and loud · You were told twice · The sound before the apology</p>
+        <p><span class="mood">grief</span>The chair is still pulled out · Rain with no one’s name on it · Tuesday, and after · What the house does at night · Your coat, still on its hook · A voicemail I keep</p>
+        <p><span class="mood">joy</span>Running downhill, arms out · The dog recognizes the car · First warm day · Yes, yes, yes · Everybody made it to the table · Laughing at the wrong moment</p>
+        <p><span class="mood">longing</span>A light left on for someone · The length of a phone ringing · Platform 2, the train already small · Almost there, for a long time · Your city, on the weather report · The other side of the bed</p>
+        <p><span class="mood">tenderness</span>Leaning · Your coat on my shoulders · Two people not quite touching · A hand finding a hand in the dark · Asleep on the last train · I saved you the good half</p>
+        <p><span class="mood">awe</span>The first time you saw the sea · Breath, held · Bigger than the word for it · Snow, from below · The night the power went out · One whole thing</p>
+        <p><span class="mood">anxiety</span>3:47 a.m. · Rehearsing a conversation that will not happen · Seventeen tabs open · Did I lock it · The reply, drafted nine times · Everyone saw</p>
+        <p><span class="mood">calm</span>Lake, before anyone is up · After the fever broke · Nothing needs me right now · Sunday, unclaimed · The kettle, and then quiet · Same water, slower</p>
+    </section>
+
+    <div class="cartel">
+      <div class="model">Claude Fable 5.2</div>
+      <div>Canvas, JavaScript, Web Audio · 16 November 2026 · Claude desktop app, extra-high effort</div>
+      <div class="small" data-v="final">The last version, after the person’s two requests: paint with the left button only, and save a sheet with the right button or “Save”, named after its title and mood. <a href="conversation.md">The conversation</a> is archived.</div>
+      <div class="small" data-v="first" hidden>The first version the model published: any button paints, and there is no saving. <a href="conversation.md">The conversation</a> is archived.</div>
+    </div>
+  </main>
+
+  <script>
+    const FILES = {"final": "gestures-for-a-hand-i-dont-have.html", "first": "first-version.html"};
+    const DEFAULT = "final";
+    const frame = document.getElementById("work");
+    const alone = document.getElementById("alone");
+    const buttons = document.querySelectorAll(".versions button");
+    const notes = document.querySelectorAll(".cartel .small[data-v]");
+
+    function show(v) {
+      if (!FILES[v]) v = DEFAULT;
+      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === v)); });
+      notes.forEach(function (n) { n.hidden = n.dataset.v !== v; });
+      if (frame.getAttribute("src") !== FILES[v]) frame.setAttribute("src", FILES[v]);
+      alone.href = FILES[v];
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        history.replaceState(null, "", "#" + b.dataset.v);
+        show(b.dataset.v);
+      });
+    });
+
+    show(location.hash.slice(1));
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Gestures for a Hand I Don't Have</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400&display=swap">
+<style>
+/* Layout: one sheet of paper hung on a lit gallery wall, its placard directly beneath; nothing else in the room. */
+:root{
+  --wall:#dfe3df; --wall-far:#c3cac6; --text:#1b2321; --muted:#586561;
+  --paper:#ece7dc; --seal:#ba2c1e;
+  --cast:rgba(22,32,30,.36); --cast-near:rgba(22,32,30,.2);
+  --brush-shadow:rgba(40,30,22,.6); --brush-shadow-far:rgba(40,30,22,0);
+  --display:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --util:"DM Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --wall:#1b2526; --wall-far:#0a0f10; --text:#e4e8e2; --muted:#8c9995; --cast:rgba(0,0,0,.75); --cast-near:rgba(0,0,0,.5); color-scheme:dark }
+}
+:root[data-theme="dark"]{ --wall:#1b2526; --wall-far:#0a0f10; --text:#e4e8e2; --muted:#8c9995; --cast:rgba(0,0,0,.75); --cast-near:rgba(0,0,0,.5); color-scheme:dark }
+
+html,body{height:100%}
+body{
+  box-sizing:border-box; overflow:hidden;
+  background:var(--wall-far) radial-gradient(ellipse 85% 75% at 50% 40%, var(--wall) 0%, var(--wall-far) 100%);
+  color:var(--text); font-family:var(--util); font-weight:300;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.room{height:100%; box-sizing:border-box; max-width:1500px; margin-inline:auto; display:flex; flex-direction:column; gap:clamp(10px,2vh,22px); padding-block:clamp(14px,3vh,30px)}
+.plaque{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 20px}
+.plaque h1{margin:0; font-family:var(--display); font-weight:400; font-size:clamp(23px,2.7vw,36px); line-height:1.05; letter-spacing:-.01em; text-wrap:balance}
+.plaque p{margin:0; font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center}
+.hang{margin:0; width:100%; max-width:100%; display:flex; flex-direction:column; gap:14px}
+.sheet{position:relative; width:100%; max-width:100%; aspect-ratio:3/2; overflow:hidden; background:var(--paper);
+  box-shadow:0 1px 2px var(--cast-near), 0 22px 46px -14px var(--cast);
+  transition:opacity .45s ease, transform .45s ease}
+.sheet.leaving{opacity:0; transform:translateY(-10px)}
+.sheet canvas{display:block; width:100%; height:100%; touch-action:none; cursor:crosshair}
+.hand{position:absolute; left:0; top:0; width:0; height:0; pointer-events:none; opacity:0; filter:blur(var(--blur,4px)); will-change:transform,opacity}
+.hand::before{content:""; position:absolute; left:calc(var(--s,600px)*-.011); top:calc(var(--s,600px)*-.011); width:calc(var(--s,600px)*.022); height:calc(var(--s,600px)*.022); border-radius:50%; background:var(--brush-shadow)}
+.hand i{position:absolute; left:0; top:calc(var(--s,600px)*-.0055); width:calc(var(--s,600px)*.36); height:calc(var(--s,600px)*.011); transform-origin:0 50%; transform:rotate(36deg); border-radius:99px; background:linear-gradient(90deg,var(--brush-shadow) 0%,var(--brush-shadow) 35%,var(--brush-shadow-far) 100%)}
+.placard{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px 28px}
+.entry{flex:1 1 240px; min-width:0; display:flex; flex-direction:column; gap:3px}
+.no{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.title{font-family:var(--display); font-style:italic; font-size:clamp(21px,2.3vw,30px); line-height:1.15; min-height:1.15em; transition:opacity .5s ease; text-wrap:balance}
+.title.pending{color:var(--muted)}
+.title.swap{opacity:0}
+.medium{font-size:12px; line-height:1.5; color:var(--muted)}
+.actions{display:flex; flex-direction:column; align-items:flex-end; gap:8px}
+.buttons{display:flex; gap:8px}
+.actions button{font:inherit; font-weight:400; font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--text); background:transparent; border:1px solid var(--text); border-radius:0; padding:9px 14px; cursor:pointer; transition:background .15s, color .15s}
+.actions button:hover{background:var(--text); color:var(--wall)}
+.actions button:focus-visible{outline:2px solid var(--seal); outline-offset:3px}
+.actions button.quiet{border-color:transparent; color:var(--muted); padding-inline:8px}
+.actions button.quiet:hover{background:transparent; color:var(--text)}
+.hint{font-size:11px; color:var(--muted)}
+@media (max-width:620px){ .actions{align-items:flex-start} }
+@media (prefers-reduced-motion: reduce){ .sheet,.title{transition:none} }
+</style>
+
+<main class="room">
+  <header class="plaque">
+    <h1>Gestures for a Hand I Don&rsquo;t Have</h1>
+    <p>Each sheet is painted once and never again.</p>
+  </header>
+  <section class="stage" id="stage">
+    <figure class="hang" id="hang">
+      <div class="sheet" id="sheet">
+        <canvas id="paper" role="img" aria-label="A sheet of paper being painted with ink."></canvas>
+        <div class="hand" id="hand" aria-hidden="true"><i></i></div>
+      </div>
+      <figcaption class="placard" id="placard">
+        <div class="entry">
+          <span class="no" id="no">No. 1</span>
+          <span class="title pending" id="title">Untitled, still wet</span>
+          <span class="medium" id="medium">Ink on paper</span>
+        </div>
+        <div class="actions">
+          <div class="buttons">
+            <button type="button" class="quiet" id="sound" aria-pressed="false">Sound: off</button>
+            <button type="button" id="next">Next sheet</button>
+          </div>
+          <span class="hint">Drag on the paper to add a stroke of your own.</span>
+        </div>
+      </figcaption>
+    </figure>
+  </section>
+</main>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('paper'),ctx=canvas.getContext('2d'),sheet=$('sheet'),stage=$('stage'),hang=$('hang'),placard=$('placard'),hand=$('hand');
+const noEl=$('no'),titleEl=$('title'),mediumEl=$('medium'),soundBtn=$('sound');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const pick=a=>a[Math.random()*a.length|0];
+const gauss=()=>(Math.random()+Math.random()+Math.random()+Math.random()-2)*1.732;
+const clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+const TAU=Math.PI*2, INK=[24,21,20], HS=1/240;
+let W=0,H=0,S=0,dpr=1,ratio=1.5,cw=0,ch=0;
+
+/* ---------- paper ---------- */
+function layout(fresh){
+  hang.style.width='100%';
+  const aw=stage.clientWidth, ah=Math.max(120,stage.clientHeight-placard.offsetHeight-14);
+  if(fresh) ratio=clamp(aw/ah,.8,1.5);
+  const w=Math.max(160,Math.floor(Math.min(aw,ah*ratio)));
+  hang.style.width=w+'px'; sheet.style.aspectRatio=String(ratio);
+  cw=w; ch=w/ratio; sheet.style.setProperty('--s',Math.min(cw,ch)+'px');
+  if(fresh){
+    const d=Math.min(window.devicePixelRatio||1,2);
+    W=Math.min(2400,Math.round(w*d)); dpr=W/w; H=Math.round(W/ratio); S=Math.min(W,H);
+    canvas.width=W; canvas.height=H;
+  }
+}
+function layPaper(){
+  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
+  ctx.fillStyle='#ece7dc'; ctx.fillRect(0,0,W,H);
+  for(let i=0;i<26;i++){
+    const x=R(W),y=R(H),r=R(.15,.5)*S,g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,Math.random()<.5?'rgba(212,194,158,.11)':'rgba(255,255,250,.15)');
+    g.addColorStop(1,'rgba(236,231,220,0)');
+    ctx.fillStyle=g; ctx.fillRect(x-r,y-r,2*r,2*r);
+  }
+  const t=document.createElement('canvas'); t.width=t.height=256;
+  const tc=t.getContext('2d'),im=tc.createImageData(256,256);
+  for(let i=0;i<im.data.length;i+=4){ const v=Math.random()<.5?0:255; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=Math.random()*20; }
+  tc.putImageData(im,0,0);
+  ctx.fillStyle=ctx.createPattern(t,'repeat'); ctx.fillRect(0,0,W,H);
+  ctx.lineCap='round';
+  for(let i=0,n=W*H/5200;i<n;i++){
+    const x=R(W),y=R(H),a=R(TAU),l=R(4,22)*dpr;
+    ctx.strokeStyle=Math.random()<.6?'rgba(120,100,70,.07)':'rgba(255,255,255,.35)';
+    ctx.lineWidth=R(.4,1.1)*dpr;
+    ctx.beginPath(); ctx.moveTo(x,y);
+    ctx.quadraticCurveTo(x+Math.cos(a)*l*.5+R(-3,3)*dpr,y+Math.sin(a)*l*.5+R(-3,3)*dpr,x+Math.cos(a)*l,y+Math.sin(a)*l);
+    ctx.stroke();
+  }
+}
+
+/* ---------- the brush: a disc of bristles, each with its own ink ---------- */
+class Brush{
+  constructor(o){
+    this.c=o.color; this.n=o.n; this.alpha=o.alpha; this.depl=o.depl; this.lwk=o.lwk; this.op=o.op||'multiply';
+    this.dryAt=.3; this.wet=1; this.b=[];
+    for(let i=0;i<this.n;i++){
+      const a=R(TAU),r=Math.pow(Math.random(),.42);
+      this.b.push({ox:Math.cos(a)*r,oy:Math.sin(a)*r,ink:o.load*R(.55,1.35),th:R(.5,1.7),x:0,y:0,run:0,gap:0});
+    }
+  }
+  begin(x,y,w){ this.x=x; this.y=y; this.w=w; for(const q of this.b){ q.x=x+q.ox*w; q.y=y+q.oy*w; } }
+  to(x,y,w){
+    const d=Math.hypot(x-this.x,y-this.y);
+    if(d<dpr&&Math.abs(w-this.w)<.5*dpr) return 0;
+    const lw0=Math.max(.7*dpr,this.lwk*Math.max(w,this.w)*2/Math.sqrt(this.n));
+    ctx.globalCompositeOperation=this.op; ctx.lineCap='butt';
+    let sum=0;
+    for(const q of this.b){
+      const nx=x+q.ox*w,ny=y+q.oy*w; let a=this.alpha;
+      if(q.ink>0) sum+=q.ink;
+      if(q.ink<this.dryAt){
+        const p=Math.max(0,q.ink/this.dryAt);
+        if(q.run<=0&&q.gap<=0){ if(Math.random()<p) q.run=R(4,40)*dpr*(.3+p); else q.gap=R(3,26)*dpr*(1.3-p); }
+        if(q.gap>0||q.ink<=0){ q.gap-=d; q.x=nx; q.y=ny; continue; }
+        q.run-=d; a*=.35+.65*p;
+      }
+      ctx.strokeStyle=rgba(this.c,a); ctx.lineWidth=lw0*q.th;
+      ctx.beginPath(); ctx.moveTo(q.x,q.y); ctx.lineTo(nx,ny); ctx.stroke();
+      q.ink-=d/S*this.depl*R(.4,1.6);
+      q.x=nx; q.y=ny;
+    }
+    this.wet=sum/this.n; this.x=x; this.y=y; this.w=w;
+    return d;
+  }
+}
+
+/* ---------- what wet ink does on its own ---------- */
+let drips=[];
+function splat(x,y,ang,power,c,spread,n,op){
+  ctx.globalCompositeOperation=op||'multiply';
+  if(n==null) n=Math.floor(power*R(22,46));
+  for(let i=0;i<n;i++){
+    const a=ang+gauss()*spread,dist=S*power*(.02+Math.pow(Math.random(),2)*.55);
+    const r=S*(.0007+.0011*Math.random()+.009*Math.pow(Math.random(),6)*Math.min(1.2,power+.3));
+    const el=1+Math.random()*Math.min(2.5,dist/S*7);
+    ctx.fillStyle=rgba(c,R(.5,.92));
+    ctx.beginPath(); ctx.ellipse(x+Math.cos(a)*dist,y+Math.sin(a)*dist,r*el,r,a,0,TAU); ctx.fill();
+  }
+}
+function addDrip(x,y,c,w,lenF,op){
+  drips.push({x,y,c,op:op||'multiply',r:clamp(w*R(.05,.11),.6*dpr,.0036*S),v:R(.05,.2)*S,len:R(.04,.3)*S*(lenF||1),go:0,ph:R(TAU),al:R(.35,.6)});
+}
+function stepDrips(dt){
+  if(!drips.length) return;
+  for(const d of drips){
+    const k=Math.max(0,1-d.go/d.len); let rem=d.v*(.22+.78*k)*dt;
+    ctx.globalCompositeOperation=d.op; ctx.fillStyle=rgba(d.c,d.al*.35);
+    while(rem>0){
+      const s=Math.min(rem,Math.max(.5*dpr,d.r*.5)); rem-=s; d.y+=s; d.go+=s;
+      d.x+=Math.sin(d.y*.03/dpr+d.ph)*.018*dpr;
+      ctx.beginPath(); ctx.arc(d.x,d.y,d.r*(.55+.45*k),0,TAU); ctx.fill();
+    }
+  }
+  drips=drips.filter(d=>{
+    if(d.go<d.len&&d.y<H+10) return true;
+    ctx.globalCompositeOperation=d.op; ctx.fillStyle=rgba(d.c,d.al);
+    ctx.beginPath(); ctx.ellipse(d.x,d.y,d.r*.85,d.r*1.25,0,0,TAU); ctx.fill();
+    return false;
+  });
+}
+function seal(x,y,sz){
+  const p=Math.ceil(sz*1.4),c=document.createElement('canvas'); c.width=c.height=p;
+  const k=c.getContext('2d'),h=sz/2,rr=sz*.11;
+  k.translate(p/2,p/2); k.rotate(R(-.07,.07));
+  k.fillStyle='rgb(186,44,30)';
+  k.beginPath(); k.moveTo(-h+rr,-h); k.arcTo(h,-h,h,h,rr); k.arcTo(h,h,-h,h,rr); k.arcTo(-h,h,-h,-h,rr); k.arcTo(-h,-h,h,-h,rr); k.closePath(); k.fill();
+  k.globalCompositeOperation='destination-out';
+  k.lineWidth=sz*.085; k.lineCap='round'; k.strokeStyle='#000';
+  const a=R(TAU); k.beginPath(); k.arc(R(-.03,.03)*sz,R(-.03,.03)*sz,sz*.24,a,a+5.5); k.stroke();
+  for(let i=0,n=sz*sz/16;i<n;i++){ k.globalAlpha=R(.25,1); const s=R(.3,1.5)*dpr; k.fillRect(R(-h,h),R(-h,h),s,s); }
+  ctx.globalCompositeOperation='multiply'; ctx.globalAlpha=.92; ctx.drawImage(c,x-p/2,y-p/2); ctx.globalAlpha=1;
+}
+
+/* ---------- gestures ---------- */
+const E={lin:u=>u, io:u=>u*u*(3-2*u), in:u=>Math.pow(u,1.9), out:u=>1-Math.pow(1-u,2.2)};
+const V={
+  even:u=>Math.min(1,.3+u/.05)*Math.min(1,.2+(1-u)/.08),
+  slash:u=>Math.min(1,.4+u/.06)*(u<.55?1:Math.max(.1,1-(u-.55)/.45*.9)),
+  stab:u=>1-.55*u,
+  heavy:u=>Math.min(1,.7+u*3)*(1-.4*u),
+  swell:u=>.22+.78*Math.pow(Math.sin(Math.PI*u),.8),
+  taper:u=>Math.min(1,.4+u/.05)*Math.pow(1-u,.7),
+  dab:u=>Math.sin(Math.PI*u)
+};
+function spline(P){
+  const n=P.length-1;
+  return u=>{
+    const s=clamp(u,0,1)*n,i=Math.min(n-1,Math.floor(s)),t=s-i,t2=t*t,t3=t2*t;
+    const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(n,i+2)];
+    const f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(3*b[j]-a[j]-3*c[j]+d[j])*t3);
+    return [f(0),f(1)];
+  };
+}
+function st(pts,o){
+  const a=Object.assign({type:'s',dur:1,w:.03,color:INK,load:1,alpha:.5,depl:.6,lwk:.5,ease:E.io,env:V.even,pre:.5,tremor:0,flick:0,slam:0,drip:0,spray:0,zeta:.75,thin:.35,vref:2.4},o);
+  a.path=spline(pts); a.at=pts[0]; a.om=a.om||Math.max(22,14/a.dur+10);
+  return a;
+}
+const wash=(pts,o)=>st(pts,Object.assign({alpha:.02,lwk:2.2,load:4,depl:.1,thin:0,n:140,env:V.swell,om:36},o));
+const hline=(x0,x1,y,wob,n=6)=>Array.from({length:n},(_,i)=>[lerp(x0,x1,i/(n-1))*W,y+(i&&i<n-1?R(-wob,wob):0)]);
+const scrub=(cx,cy,rad)=>Array.from({length:22},(_,i)=>{const a=i*.95+R(-.2,.2),r=rad*(.15+.85*i/21)*R(.75,1.05);return [cx+Math.cos(a)*r,cy+Math.sin(a)*r*.85];});
+
+/* ---------- eight ways of meaning it ---------- */
+const MOODS={
+fury(){
+  const red=[190,30,24],A=[],fx=R(.42,.58)*W,fy=R(.42,.56)*H;
+  const slash=(ang,len,w,o)=>{
+    const c=Math.cos(ang),s=Math.sin(ang),off=R(-.07,.07)*S,bend=R(-.1,.1)*S,k=R(.4,.6);
+    const x0=fx-c*len*k-s*off,y0=fy-s*len*k+c*off,x1=fx+c*len*(1-k)-s*off,y1=fy+s*len*(1-k)+c*off;
+    return st([[x0,y0],[(x0+x1)/2-s*bend,(y0+y1)/2+c*bend],[x1,y1]],Object.assign({dur:R(.2,.32),w,ease:E.in,env:V.slash,thin:.15,load:R(.85,1.15),depl:.75,flick:R(.8,1.4),slam:R(.2,.6),drip:R(1.5,5),spray:5,pre:R(.25,.6)},o));
+  };
+  const base=Math.random()<.5?R(.45,.95):Math.PI-R(.45,.95);
+  A.push(slash(base,R(.9,1.15)*S,R(.05,.07),{pre:1.2}));
+  A.push(slash(base+Math.PI*R(.36,.62)*pick([1,-1]),R(.6,.9)*S,R(.035,.055)));
+  A.push(slash(base+Math.PI+R(-.3,.3),R(.5,.8)*S,R(.022,.04)));
+  for(let i=0,n=3+(R(3)|0);i<n;i++){
+    const a=R(TAU),x=fx+R(-.22,.22)*S,y=fy+R(-.2,.2)*S,l=R(.03,.07)*S;
+    A.push(st([[x,y],[x+Math.cos(a)*l,y+Math.sin(a)*l]],{dur:R(.07,.11),w:R(.022,.042),env:V.stab,ease:E.out,slam:R(.5,1),pre:R(.12,.24),thin:0,drip:R(0,6)}));
+  }
+  const z=[]; let zx=fx-R(.25,.35)*S,zy=fy+R(-.15,.15)*S;
+  for(let i=0;i<9;i++){ z.push([zx,zy]); zx+=R(.05,.1)*S; zy+=(i%2?1:-1)*R(.08,.2)*S; }
+  A.push(st(z,{dur:R(.45,.6),w:.006,ease:E.lin,om:70,zeta:.5,pre:.3,load:2,depl:.2,thin:.3}));
+  A.push(slash(base+Math.PI*.5+R(-.5,.5),R(.5,.8)*S,R(.03,.048),{color:red,op:'source-over',alpha:.62,flick:1.7,slam:1,pre:R(.7,1),drip:R(4,8)}));
+  const px=fx+R(-.06,.06)*S,py=fy+R(-.06,.06)*S;
+  A.push(st([[px,py],[px+R(-.03,.03)*S,py+R(.01,.05)*S]],{color:red,op:'source-over',alpha:.62,dur:.09,w:R(.03,.045),env:V.stab,slam:1.2,pre:.28,thin:0,drip:8}));
+  return {mood:'fury',ink:INK,A,titles:['What I did not say at the door','The plate, mid-air','Not sorry','Everything, at once, and loud','You were told twice','The sound before the apology']};
+},
+grief(){
+  const ink=[26,32,58],A=[];
+  for(let i=0;i<2;i++){
+    const y=(R(.1,.16)+i*R(.08,.11))*H;
+    A.push(wash(hline(i?.96:.04,i?.04:.96,y,.02*S),{color:[70,88,122],w:R(.07,.1),dur:R(2,2.5),pre:i?.6:1.2}));
+  }
+  const n=4+(R(3)|0),xs=Array.from({length:n},(_,i)=>lerp(.15,.85,(i+R(.25,.75))/n)).sort(()=>Math.random()-.5);
+  for(const x of xs){
+    const y0=R(.1,.2)*H,y1=R(.5,.88)*H,sw=R(-.025,.025)*S;
+    A.push(st([[x*W,y0],[x*W+sw,lerp(y0,y1,.4)],[x*W+sw*.3,lerp(y0,y1,.75)],[x*W-sw*.4,y1]],{color:ink,dur:R(1.5,2.2),w:R(.028,.07),ease:E.out,env:V.heavy,load:R(1.2,1.7),depl:R(1.1,1.6),drip:R(7,14),dripLen:R(1,1.9),pre:R(.6,1.1),thin:.1,alpha:.42}));
+  }
+  A.push(st(hline(R(.1,.2),R(.6,.8),R(.9,.93)*H,.004*S,5),{color:ink,dur:R(2.2,2.8),w:.008,env:V.taper,ease:E.out,load:.8,depl:1.2,tremor:.0015,pre:1.4}));
+  return {mood:'grief',ink,A,titles:['The chair is still pulled out','Rain with no one’s name on it','Tuesday, and after','What the house does at night','Your coat, still on its hook','A voicemail I keep']};
+},
+joy(){
+  const C=[[234,80,28],[240,172,20],[224,58,112],[20,140,138],[58,84,196]].sort(()=>Math.random()-.5),A=[];
+  A.push(wash(scrub(R(.3,.7)*W,R(.3,.45)*H,R(.13,.18)*S),{color:[244,190,40],w:R(.07,.09),alpha:.02,dur:1.5,pre:.9,ease:E.lin}));
+  for(let i=0,n=2+(R(2)|0);i<n;i++){
+    const x0=R(.08,.3)*W,x1=R(.7,.92)*W,y0=R(.4,.8)*H,y1=R(.25,.7)*H,turns=R(2.5,5),r0=R(.05,.1)*S,arc=R(.05,.2)*S,dir=pick([1,-1]),th0=R(TAU),N=Math.round(turns*9),flip=Math.random()<.5;
+    const pts=Array.from({length:N+1},(_,j)=>{const t=j/N,tt=flip?1-t:t,th=th0+t*turns*TAU*dir,r=r0*(.55+.7*Math.sin(Math.PI*t));
+      return [lerp(x0,x1,tt)+Math.cos(th)*r,lerp(y0,y1,tt)-Math.sin(Math.PI*t)*arc+Math.sin(th)*r];});
+    A.push(st(pts,{color:C[i],dur:R(1.3,1.9),w:R(.013,.028),ease:E.io,load:1.4,depl:.32,pre:R(.3,.6),flick:.6,thin:.3,om:46}));
+  }
+  const bx=R(.3,.7)*W,by=R(.74,.88)*H;
+  for(let i=0,n=5+(R(4)|0);i<n;i++){
+    const a=-Math.PI/2+R(-1.15,1.15),l=R(.12,.3)*S,b=R(-.06,.06)*S,x=bx+R(-.04,.04)*S,y=by+R(-.02,.02)*S,ex=x+Math.cos(a)*l,ey=y+Math.sin(a)*l;
+    A.push(st([[x,y],[(x+ex)/2-Math.sin(a)*b,(y+ey)/2+Math.cos(a)*b],[ex,ey]],{color:C[(i+2)%5],dur:R(.2,.3),w:R(.012,.028),ease:E.in,env:V.taper,flick:R(.7,1.2),pre:R(.12,.28),thin:.1}));
+  }
+  const ax=R(.14,.3)*W,bx2=R(.7,.88)*W,ay=R(.12,.26)*H,wv=R(1.6,2.4);
+  for(let i=0,n=7+(R(6)|0);i<n;i++){
+    const t=(i+R(.2,.8))/n,x=lerp(ax,bx2,t),y=ay+Math.sin(t*Math.PI*wv)*.07*S+R(-.02,.02)*S,l=.012*S;
+    A.push(st([[x,y],[x+R(-l,l),y+R(-l,l)]],{color:i%4===3?INK:C[i%5],n:60,lwk:1.3,dur:R(.09,.14),w:R(.01,.026),env:V.dab,ease:E.lin,pre:R(.08,.2),thin:0,load:2}));
+  }
+  return {mood:'joy',ink:C[0],A,titles:['Running downhill, arms out','The dog recognizes the car','First warm day','Yes, yes, yes','Everybody made it to the table','Laughing at the wrong moment']};
+},
+longing(){
+  const A=[],y=R(.56,.66)*H,x0=.07,x1=R(.72,.8),L=(x1-x0)*W/S,pts=hline(x0,x1,y,.006*S,8);
+  pts[pts.length-1][1]=y-R(.004,.012)*S;
+  A.push(st(pts,{dur:R(6.5,8),w:R(.009,.012),ease:u=>1-Math.pow(1-u,1.35),env:u=>Math.min(1,u/.015)*(1-.3*u),load:1,depl:1.15/L,tremor:.0011,thin:.05,pre:1.8,zeta:1}));
+  const dx=(x1+R(.075,.11))*W,dy=y-R(0,.02)*S;
+  A.push(st([[dx,dy],[dx+.004*S,dy+.003*S]],{color:[198,40,30],op:'source-over',alpha:.6,n:70,lwk:1.5,dur:.5,w:R(.013,.017),env:V.dab,ease:E.lin,pre:2.6,thin:0,load:2}));
+  return {mood:'longing',ink:INK,A,titles:['A light left on for someone','The length of a phone ringing','Platform 2, the train already small','Almost there, for a long time','Your city, on the weather report','The other side of the bed']};
+},
+tenderness(){
+  const ink=[74,58,56],A=[],cx=R(.46,.54)*W,top=R(.2,.26)*H,base=R(.82,.88)*H,t2=top+R(.1,.13)*S;
+  A.push(wash(scrub(cx+.01*S,top+.17*S,.16*S),{color:[236,140,140],w:.085,alpha:.007,dur:2,pre:1}));
+  const o=()=>({color:ink,alpha:.11,n:120,lwk:.6,dur:R(2.6,3.2),w:R(.034,.042),env:V.swell,ease:E.io,load:1.5,depl:.5,drip:1.2,pre:R(1,1.4),thin:.1});
+  A.push(st([[cx-R(.09,.12)*S,base],[cx-R(.12,.15)*S,lerp(base,top,.45)],[cx-R(.08,.1)*S,lerp(base,top,.86)],[cx-.01*S,top],[cx+R(.04,.055)*S,top+R(.035,.05)*S]],o()));
+  A.push(st([[cx+R(.1,.13)*S,base],[cx+R(.12,.15)*S,lerp(base,t2,.45)],[cx+R(.085,.1)*S,lerp(base,t2,.85)],[cx+R(.05,.06)*S,t2]],Object.assign(o(),{w:R(.026,.033)})));
+  return {mood:'tenderness',ink,A,titles:['Leaning','Your coat on my shoulders','Two people not quite touching','A hand finding a hand in the dark','Asleep on the last train','I saved you the good half']};
+},
+awe(){
+  const A=[],cx=R(.47,.53)*W,cy=R(.47,.53)*H,r=R(.27,.31)*S,a0=R(2,2.7),sw=R(5.45,5.9),ph=R(TAU);
+  A.push(wash(scrub(cx,cy,r*.75),{color:[214,168,60],w:.09,alpha:.013,dur:2.2,pre:1}));
+  const pts=Array.from({length:33},(_,i)=>{const t=i/32,a=a0+sw*t,rr=r*(1+.025*Math.sin(t*5+ph));return [cx+Math.cos(a)*rr,cy+Math.sin(a)*rr];});
+  A.push(st(pts,{dur:R(1.5,2),w:R(.05,.064),ease:u=>Math.pow(u,1.25),env:u=>Math.min(1,.55+u/.05)*(1-.4*u),load:1.05,depl:.95/(sw*r/S),slam:.5,drip:3,pre:2.2,thin:.1,om:40,flick:.5}));
+  A.push({type:'f',at:[cx,cy],pre:1.5,fn:()=>{ for(let i=0;i<3;i++) splat(cx+R(-.1,.1)*S,cy+R(-.1,.1)*S,R(TAU),R(.35,.6),[190,140,36],3.2,50); }});
+  return {mood:'awe',ink:INK,A,titles:['The first time you saw the sea','Breath, held','Bigger than the word for it','Snow, from below','The night the power went out','One whole thing']};
+},
+anxiety(){
+  const g=[36,36,42],A=[],cx=R(.3,.42)*W,cy=R(.45,.58)*H,n=4+(R(3)|0);
+  for(let i=0;i<n;i++){
+    const rad=(.06+.03*i)*S*R(.8,1.2),m=28+(R(18)|0);
+    A.push(st(Array.from({length:m},()=>[cx+gauss()*rad*.6,cy+gauss()*rad*.5]),{color:g,dur:R(1.7,2.6),w:R(.0035,.006),ease:E.lin,tremor:.003,load:3,depl:.05,pre:i?R(.12,.35):1.2,thin:.35,om:52,zeta:.5,vref:5}));
+  }
+  const rise=R(.08,.2)*H,wob=R(-.09,.09)*S,pts=[];
+  for(let i=0;i<=8;i++){ const t=i/8; pts.push([lerp(cx,1.06*W,Math.pow(t,1.3)),cy-rise*t*t+(1-t)*(1-t)*wob*(i%2?1:-1)]); }
+  A.push(st(pts,{color:g,dur:R(2.2,2.8),w:.006,ease:E.in,env:u=>Math.min(1,u/.05)*(1-.5*u),load:2,depl:.3,pre:.5,thin:.2,om:40}));
+  return {mood:'anxiety',ink:g,A,titles:['3:47 a.m.','Rehearsing a conversation that will not happen','Seventeen tabs open','Did I lock it','The reply, drafted nine times','Everyone saw']};
+},
+calm(){
+  const blue=[52,78,100],A=[],n=6+(R(3)|0),sx=R(.4,.6)*W,sy=R(.2,.27)*H,hz=R(.4,.44);
+  A.push(wash(scrub(sx,sy,.05*S),{color:[236,150,96],w:.035,alpha:.03,dur:1.6,pre:1.1,n:90}));
+  A.push(wash(hline(.05,.95,hz*H,.004*S),{color:blue,w:.03,alpha:.007,dur:2,pre:.9}));
+  for(let i=0;i<n;i++){
+    const t=i/(n-1),y=lerp(hz+.05,.82,Math.pow(t,1.2))*H,d=i%2,hl=lerp(.1,.4,t)+R(-.04,.04),c=sx/W+R(-.04,.04)*(1+2*t);
+    const xa=clamp(c-hl,.06,.5),xb=clamp(c+hl,.5,.9);
+    A.push(st(hline(d?xb:xa,d?xa:xb,y,.004*S,6),{color:blue,alpha:lerp(.035,.12,t),n:110,lwk:.6,dur:R(1.4,1.9),w:lerp(.007,.034,t),env:V.swell,ease:E.io,load:1.4,depl:.6,pre:R(.5,.8),thin:.05}));
+  }
+  for(let i=0;i<3;i++){
+    const y=lerp(.5,.8,(i+R(.2,.8))/3)*H,hw=R(.02,.05)*S;
+    A.push(st([[sx-hw,y],[sx+hw,y+R(-.004,.004)*S]],{color:[232,140,86],alpha:.2,dur:.7,w:R(.006,.011),env:V.swell,pre:.5,thin:0,load:2}));
+  }
+  return {mood:'calm',ink:blue,A,titles:['Lake, before anyone is up','After the fever broke','Nothing needs me right now','Sunday, unclaimed','The kettle, and then quiet','Same water, slower']};
+}
+};
+
+/* ---------- the performance ---------- */
+let piece=null,acts=[],ai=0,cur=null,done=true,clock=0,t0=null,tEnd=0,mine=0,gen=0,count=0,deck=[],busy=false;
+const hp={x:0,y:0,h:1}; let vis=0,showHand=false,up=null,sndLevel=0,sndSpeed=0;
+
+function drawMood(){
+  if(!deck.length){
+    deck=Object.keys(MOODS).sort(()=>Math.random()-.5);
+    if(piece&&deck[deck.length-1]===piece.mood) deck.reverse();
+    if(!piece){ const i=deck.findIndex(m=>m==='fury'||m==='joy'||m==='awe'); deck.push(deck.splice(i,1)[0]); }
+  }
+  return deck.pop();
+}
+function medium(){
+  if(!done){ mediumEl.textContent='Ink on paper'+(mine?` · ${mine} of yours`:''); return; }
+  const g=piece.gestures,s=piece.secs;
+  mediumEl.textContent=`Ink on paper · ${piece.mood} · ${g} gestures, ${s} second${s===1?'':'s'}`+(mine?` · ${mine} of yours`:'');
+}
+function compose(){
+  gen++; count++;
+  layout(true); layPaper();
+  piece=MOODS[drawMood()](); piece.title=pick(piece.titles); piece.gestures=piece.A.length;
+  const sx=W-.085*S,sy=H-.085*S;
+  acts=piece.A.concat([{type:'f',at:[sx,sy],pre:1.3,fn:()=>{ seal(sx,sy,.046*S); thump(.5); }},{type:'f',at:[W*1.12,H*1.1],pre:.9,fn:()=>{}}]);
+  ai=0; cur=null; drips=[]; done=false; clock=0; t0=null; tEnd=0; mine=0; up=null;
+  hp.x=W*1.1; hp.y=H*1.12; hp.h=1; showHand=!reduce;
+  noEl.textContent='No. '+count;
+  titleEl.textContent='Untitled, still wet'; titleEl.classList.add('pending'); titleEl.classList.remove('swap');
+  canvas.setAttribute('aria-label','A sheet of paper being painted with ink.');
+  medium();
+}
+function finish(){
+  done=true; showHand=false; piece.secs=Math.max(1,Math.round(tEnd-(t0||0)));
+  const g=gen; titleEl.classList.add('swap');
+  setTimeout(()=>{
+    if(g!==gen) return;
+    titleEl.textContent=piece.title; titleEl.classList.remove('pending','swap'); medium();
+    canvas.setAttribute('aria-label',`An ink painting titled “${piece.title}”, painted in the mood of ${piece.mood}.`);
+  },reduce?0:520);
+}
+function next(){
+  if(busy) return; busy=true;
+  sheet.classList.add('leaving');
+  setTimeout(()=>{ compose(); sheet.classList.remove('leaving'); busy=false; },reduce?0:470);
+}
+
+function stepShow(h){
+  if(done) return;
+  clock+=h;
+  if(!cur){
+    if(ai>=acts.length){ finish(); return; }
+    const a=acts[ai++];
+    cur={a,t:-a.pre,fx:hp.x,fy:hp.y,fh:hp.h,lift:clamp(.25+Math.hypot(a.at[0]-hp.x,a.at[1]-hp.y)/S,.25,1)};
+  }
+  const a=cur.a; cur.t+=h;
+  if(cur.t<0){
+    const u=1+cur.t/a.pre,e=E.io(u);
+    hp.x=lerp(cur.fx,a.at[0],e); hp.y=lerp(cur.fy,a.at[1],e);
+    hp.h=Math.max(lerp(cur.fh,0,e),Math.sin(Math.PI*u)*cur.lift);
+    return;
+  }
+  if(a.type==='f'){ a.fn(); hp.x=a.at[0]; hp.y=a.at[1]; hp.h=0; cur=null; return; }
+  if(!cur.b){
+    const n=a.n||clamp(Math.round(a.w*S/dpr*1.5)+22,22,150);
+    cur.b=new Brush({color:a.color,n,load:a.load,alpha:a.alpha,depl:a.depl,lwk:a.lwk,op:a.op});
+    cur.x=a.at[0]; cur.y=a.at[1]; cur.vx=cur.vy=0; cur.p1=R(TAU); cur.p2=R(TAU);
+    cur.b.begin(cur.x,cur.y,a.w*S*a.env(0));
+    if(a.slam){ splat(cur.x,cur.y,R(TAU),a.slam*.5,a.color,3.2,null,a.op); thump(a.slam*.6); }
+    if(t0===null) t0=clock;
+  }
+  const u=Math.min(1,cur.t/a.dur); let [tx,ty]=a.path(a.ease(u));
+  if(a.tremor){ const T=cur.t,m=S*a.tremor; tx+=m*(Math.sin(T*37+cur.p1)+Math.sin(T*61+cur.p2)); ty+=m*(Math.sin(T*43+cur.p2)+Math.sin(T*53+cur.p1)); }
+  const k=a.om*a.om,c=2*a.zeta*a.om;
+  cur.vx+=(k*(tx-cur.x)-c*cur.vx)*h; cur.vy+=(k*(ty-cur.y)-c*cur.vy)*h;
+  cur.x+=cur.vx*h; cur.y+=cur.vy*h;
+  const sp=Math.hypot(cur.vx,cur.vy)/S;
+  const w=Math.max(.25*dpr,a.w*S*a.env(u)*(1-a.thin*clamp(sp/a.vref,0,1)));
+  const d=cur.b.to(cur.x,cur.y,w);
+  if(d){
+    if(a.drip&&Math.random()<a.drip*d/S*Math.min(1.2,cur.b.wet)) addDrip(cur.x+R(-.6,.6)*w,cur.y+R(.1,.8)*w,a.color,w,a.dripLen,a.op);
+    if(a.spray&&sp>1.5&&Math.random()<a.spray*d/S) splat(cur.x,cur.y,Math.atan2(cur.vy,cur.vx)+R(-1,1),.25,a.color,.6,2+(R(4)|0),a.op);
+  }
+  sndLevel=Math.max(sndLevel,clamp(sp*.3,0,1)*clamp(w/(.035*S),.25,1)); sndSpeed=Math.max(sndSpeed,sp);
+  hp.x=cur.x; hp.y=cur.y; hp.h=0;
+  if(u>=1){
+    if(a.flick&&sp>.6) splat(cur.x,cur.y,Math.atan2(cur.vy,cur.vx),a.flick*clamp(sp/3.2,.25,1.3),a.color,.3,null,a.op);
+    tEnd=clock; cur=null;
+  }
+}
+
+/* ---------- your hand ---------- */
+function at(e){ const r=canvas.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]; }
+canvas.addEventListener('pointerdown',e=>{
+  if(busy||!piece) return;
+  try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+  const p=at(e);
+  up={id:e.pointerId,tx:p[0],ty:p[1],x:p[0],y:p[1],vx:0,vy:0,t:0,b:new Brush({color:piece.ink,n:70,load:1.1,alpha:.5,depl:.7,lwk:.5})};
+  up.b.begin(p[0],p[1],.004*S); mine++; medium(); e.preventDefault();
+});
+canvas.addEventListener('pointermove',e=>{ if(up&&e.pointerId===up.id){ const p=at(e); up.tx=p[0]; up.ty=p[1]; } });
+const lift=e=>{
+  if(!up||e.pointerId!==up.id) return;
+  const sp=Math.hypot(up.vx,up.vy)/S;
+  if(sp>1.1) splat(up.x,up.y,Math.atan2(up.vy,up.vx),clamp(sp/4,.2,1),piece.ink,.3);
+  up=null;
+};
+canvas.addEventListener('pointerup',lift); canvas.addEventListener('pointercancel',lift);
+function stepUser(h){
+  if(!up) return; up.t+=h;
+  const om=44,k=om*om,c=2*.8*om;
+  up.vx+=(k*(up.tx-up.x)-c*up.vx)*h; up.vy+=(k*(up.ty-up.y)-c*up.vy)*h;
+  up.x+=up.vx*h; up.y+=up.vy*h;
+  const sp=Math.hypot(up.vx,up.vy)/S,w=S*.03*Math.min(1,.15+up.t/.12)*(1-.6*clamp(sp/2.6,0,1));
+  const d=up.b.to(up.x,up.y,w);
+  if(d&&sp<.35&&Math.random()<4*d/S*Math.min(1.2,up.b.wet)) addDrip(up.x+R(-.6,.6)*w,up.y+R(.1,.8)*w,piece.ink,w);
+  sndLevel=Math.max(sndLevel,clamp(sp*.3,0,1)*clamp(w/(.035*S),.25,1)); sndSpeed=Math.max(sndSpeed,sp);
+}
+
+/* ---------- sound: bristle noise that follows the tip ---------- */
+let AC=null,nGain=null,nFilt=null,soundOn=false;
+function initSound(){
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  let b=0; for(let i=0;i<len;i++){ b=b*.82+(Math.random()*2-1)*.18; d[i]=b*2.4; }
+  const src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
+  nFilt=AC.createBiquadFilter(); nFilt.type='bandpass'; nFilt.frequency.value=1100; nFilt.Q.value=.6;
+  nGain=AC.createGain(); nGain.gain.value=0;
+  src.connect(nFilt); nFilt.connect(nGain); nGain.connect(AC.destination); src.start();
+}
+function thump(v){
+  if(!soundOn||!AC) return;
+  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+  o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(42,t+.14);
+  g.gain.setValueAtTime(Math.min(.5,.28*v),t); g.gain.exponentialRampToValueAtTime(.001,t+.2);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+.22);
+}
+soundBtn.addEventListener('click',()=>{
+  try{
+    if(!AC) initSound();
+    soundOn=!soundOn;
+    if(soundOn) AC.resume(); else nGain.gain.setTargetAtTime(0,AC.currentTime,.02);
+  }catch(_){ soundOn=false; }
+  soundBtn.textContent='Sound: '+(soundOn?'on':'off'); soundBtn.setAttribute('aria-pressed',String(soundOn));
+});
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,Math.max(0,(now-last)/1000)); last=now;
+  if(piece&&!busy){
+    if(reduce&&!done){ let g=0; while(!done&&g++<300000) stepShow(HS); g=0; while(drips.length&&g++<4000) stepDrips(.016); }
+    for(let i=0,n=Math.max(1,Math.round(dt/HS));i<n;i++){ stepShow(HS); stepUser(HS); }
+    stepDrips(dt);
+  }
+  vis+=((showHand?1:0)-vis)*.07;
+  const off=hp.h*Math.min(cw,ch)*.05;
+  hand.style.transform=`translate(${(hp.x/W*cw+off).toFixed(1)}px,${(hp.y/H*ch+off*1.3).toFixed(1)}px) scale(${(1+hp.h*.35).toFixed(3)})`;
+  hand.style.opacity=(vis*(.8-.45*hp.h)).toFixed(3);
+  hand.style.setProperty('--blur',(1.2+hp.h*7).toFixed(1)+'px');
+  if(soundOn&&AC){
+    nGain.gain.setTargetAtTime(sndLevel*.5,AC.currentTime,.03);
+    nFilt.frequency.setTargetAtTime(650+2700*clamp(sndSpeed/3,0,1),AC.currentTime,.05);
+  }
+  sndLevel=0; sndSpeed=0;
+  requestAnimationFrame(frame);
+}
+
+$('next').addEventListener('click',next);
+document.addEventListener('keydown',e=>{ if((e.key==='ArrowRight'||e.key==='n')&&!e.metaKey&&!e.ctrlKey&&!e.altKey) next(); });
+let rz=0; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>layout(false),80); });
+
+compose();
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

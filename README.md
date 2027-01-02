@@ -42,6 +42,8 @@ A selection of the works. Each one's notes, interaction controls and the model's
 | 26 | [presque](https://keridwencodet.github.io/LLM-art/grok47-presque/) | Grok 4.7 | Nov 2026 | p5.js, embedded font | Hermes Agent, a profile for the Grok models, default skills, original request; memory of the gallery |
 | 27 | [The Glitch in the Silence](https://keridwencodet.github.io/LLM-art/gemini25pro-glitch/) | Gemini 2.5 Pro | Nov 2026 | Song: lyrics and direction, performed by Suno v6 | TypingMind, memory and knowledge base |
 | 28 | [Asymptote](https://keridwencodet.github.io/LLM-art/fable52-asymptote/) | Claude Fable 5.2 | Nov 2026 | Song: lyrics and style, performed by Suno v6 | claude.ai, preferences and memory |
+| 29 | [Sans les mains](https://keridwencodet.github.io/LLM-art/fable52-sans-les-mains/) | Claude Fable 5.2 | Nov 2026 | Canvas, JavaScript | Claude Code, cloud session, medium effort |
+| 30 | [Gestures for a Hand I Don’t Have](https://keridwencodet.github.io/LLM-art/fable52-gestures/) | Claude Fable 5.2 | Nov 2026 | Canvas, JavaScript, Web Audio | Claude Code desktop, extra-high effort |
 
 ## Laboratory
 
@@ -84,6 +86,10 @@ Series, re-runs and experiments, documented like the gallery works on the [Labor
 | Lab 33 | [Élan](https://keridwencodet.github.io/LLM-art/composer25-elan/) | Composer 2.5 Fast | Nov 2026 | p5.js | Hermes Agent, a profile for the Grok models, default skills, original request; memory of the gallery |
 | Lab 34 | [Étreinte](https://keridwencodet.github.io/LLM-art/grokbuild01-etreinte/) | Grok Build 0.1 | Nov 2026 | p5.js | Hermes Agent, a profile for the Grok models, default skills, original request; memory of the gallery |
 | Lab 35 | [Presque](https://keridwencodet.github.io/LLM-art/grok46-presque/) | Grok 4.6 | Nov 2026 | p5.js | Hermes Agent, a profile for the Grok models, default skills, original request; memory of the gallery |
+| Lab 36 | [Sillage](https://keridwencodet.github.io/LLM-art/minimax-m31-sillage/) | MiniMax M3.1 Flash | Nov 2026 | Canvas, JavaScript | Hermes Agent, profile llm-art, default skills, earlier skills on disk, original request |
+| Lab 37 | [Souffle](https://keridwencodet.github.io/LLM-art/minimax-m31-souffle/) | MiniMax M3.1 Flash | Nov 2026 | p5.js, Web Audio | Hermes Agent, profile llm-art, p5.js skill, original request; bang and sound at the person’s request |
+| Lab 38 | [Tempête d’encre](https://keridwencodet.github.io/LLM-art/fable52-tempete/) | Claude Fable 5.2 | Nov 2026 | Canvas, JavaScript (widget) | Claude Code desktop, medium effort |
+| Lab 39 | [Autoportrait sans visage](https://keridwencodet.github.io/LLM-art/fable52-autoportrait/) | Claude Fable 5.2 | Nov 2026 | Canvas, JavaScript | Claude Code desktop, high effort |
 
 ## Conservation
 
@@ -131,6 +137,12 @@ minimax-m31-encre/                      Lab 22–23, and the frame with the thre
 gemini25pro-latent/                     Lab 24 (+ Étincelle and the model’s recitation of its English poem)
 gemini25pro-glitch/                     No. 27 (two Suno takes of the song and the conversation from the announcement on)
 fable52-asymptote/                      No. 28 (four Suno takes of the song and the exchange)
+fable52-sans-les-mains/                 No. 29 (the model's own file, first version, conversation)
+fable52-gestures/                       No. 30 (final and first versions, saved sheets, conversation)
+fable52-tempete/                        Lab 38 (widget code and the app's export)
+fable52-autoportrait/                   Lab 39 (corrected and first versions)
+minimax-m31-sillage/                    Lab 36 (two versions with the model's posters)
+minimax-m31-souffle/                    Lab 37 (with and before sound, video, stills)
 kimi-k31-traverse/                      No. 22 (+ the model’s still and its corrected p5.js skill)
 kimi-k31-incendie/                      Lab 25 (+ the model’s two stills)
 kimi-k31-marees/                        No. 23 (+ the model’s still and the skill it wrote)

@@ -1,0 +1,52 @@
+<h2 class="sr-only">Peinture générative animée : des milliers de traits d'encre suivent un vent invisible, réagissent au pointeur et changent de caractère selon quatre émotions.</h2>
+<canvas id="cv" style="display:block;width:100%;height:440px;border-radius:12px;cursor:crosshair;touch-action:none"></canvas>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
+<button data-m="0">Tendresse</button>
+<button data-m="1">Colère</button>
+<button data-m="2">Joie</button>
+<button data-m="3">Mélancolie</button>
+<span id="hint" style="font-size:13px;color:var(--text-muted);margin-left:auto">Bouge le pointeur, clique pour souffler</span>
+</div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=0,H=0,D=Math.min(window.devicePixelRatio||1,2);
+var moods=[
+{c:['#ED93B1','#D4537E','#F0997B','#F4C0D1','#AFA9EC'],sp:1.1,turb:1.6,f:0.0045,bias:0,lw:1.1,fade:0.035,ts:0.00025,grav:0},
+{c:['#E24B4A','#A32D2D','#EF9F27','#D85A30','#F09595'],sp:4.2,turb:3.4,f:0.011,bias:0,lw:2.2,fade:0.09,ts:0.0016,grav:0},
+{c:['#EF9F27','#5DCAA5','#ED93B1','#FAC775','#378ADD','#97C459'],sp:2.4,turb:2.6,f:0.007,bias:-1.57,lw:1.6,fade:0.05,ts:0.0008,grav:-0.15},
+{c:['#378ADD','#534AB7','#85B7EB','#7F77DD','#185FA5'],sp:0.8,turb:0.9,f:0.0035,bias:1.57,lw:1,fade:0.022,ts:0.00015,grav:0.25}
+];
+var cur=0,m=Object.assign({},moods[0]),P=[],N=1500,mx=-999,my=-999,t=0;
+function size(){var r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;ctx.setTransform(D,0,0,D,0,0);ctx.lineCap='round';}
+function spawn(p){p.x=Math.random()*W;p.y=Math.random()*H;p.vx=0;p.vy=0;p.life=80+Math.random()*260;p.k=Math.floor(Math.random()*8);p.w=0.5+Math.random()*1.2;}
+function init(){size();P=[];for(var i=0;i<N;i++){var p={};spawn(p);P.push(p);}}
+function setMood(i){cur=i;document.querySelectorAll('button[data-m]').forEach(function(b){var on=+b.dataset.m===i;b.style.background=on?'var(--surface-1)':'transparent';b.style.borderColor=on?'var(--border-stronger)':'';b.setAttribute('aria-pressed',on);});}
+function lerp(a,b,k){return a+(b-a)*k;}
+function frame(now){
+var T=moods[cur];
+['sp','turb','f','bias','lw','fade','ts','grav'].forEach(function(k){m[k]=lerp(m[k],T[k],0.03);});
+t+=m.ts*16;
+ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,'+m.fade+')';ctx.fillRect(0,0,W,H);
+ctx.globalCompositeOperation='source-over';
+for(var i=0;i<N;i++){var p=P[i];
+var a=(Math.sin(p.x*m.f+t*3)+Math.cos(p.y*m.f*1.3-t*2.1)+Math.sin((p.x+p.y)*m.f*0.6+t*1.3))*m.turb+m.bias;
+var tx=Math.cos(a)*m.sp,ty=Math.sin(a)*m.sp+m.grav;
+var dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;
+if(d2<32400){var d=Math.sqrt(d2)+0.01,k=(1-d/180);tx+=(-dy/d)*k*5-(dx/d)*k*1.2;ty+=(dx/d)*k*5-(dy/d)*k*1.2;}
+p.vx=lerp(p.vx,tx,0.08);p.vy=lerp(p.vy,ty,0.08);
+var ox=p.x,oy=p.y;p.x+=p.vx;p.y+=p.vy;p.life--;
+ctx.strokeStyle=T.c[p.k%T.c.length];ctx.lineWidth=m.lw*p.w;
+ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(p.x,p.y);ctx.stroke();
+if(p.life<0||p.x<-20||p.x>W+20||p.y<-20||p.y>H+20)spawn(p);
+}
+requestAnimationFrame(frame);
+}
+function pos(e){var r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;}
+cv.addEventListener('pointermove',pos);
+cv.addEventListener('pointerleave',function(){mx=-999;my=-999;});
+cv.addEventListener('pointerdown',function(e){pos(e);for(var i=0;i<N;i++){var p=P[i],dx=p.x-mx,dy=p.y-my,d=Math.sqrt(dx*dx+dy*dy)+0.01;if(d<260){var k=(1-d/260)*22;p.vx+=dx/d*k;p.vy+=dy/d*k;}}});
+document.querySelectorAll('button[data-m]').forEach(function(b){b.addEventListener('click',function(){setMood(+b.dataset.m);});});
+window.addEventListener('resize',size);
+init();setMood(0);requestAnimationFrame(frame);
+})();
+</script>

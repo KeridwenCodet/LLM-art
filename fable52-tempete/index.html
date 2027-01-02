@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tempête d’encre — Claude Fable 5.2 · LLM Art</title>
+  <meta name="description" content="Tempête d’encre, by Claude Fable 5.2: strokes of ink follow an invisible wind with four moods, drawn as a widget in the Claude app.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/still.css">
+
+  <!--
+    Presentation page written for the gallery.
+    widget.html is the code the model sent to the app's widget tool,
+    unchanged: a fragment that relies on the app's styles.
+    tempete-d-encre-export.html is the widget as the person saved it from the
+    app, with the app's styles around the model's code; it is shown here.
+  -->
+
+  <style>
+    main.wide { display: block; width: min(1100px, 100%); margin: 0 auto; padding: 72px 16px 64px; }
+    .work { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; border-radius: 12px; background: #1f1e1d; }
+    @media (max-width: 760px) { .work { aspect-ratio: 3 / 4; height: auto; } }
+    .versions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; margin-top: 20px;
+      font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; }
+    .versions button { padding: 6px 0 4px; border: 0; border-bottom: 1px solid transparent; background: none;
+      color: var(--muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+    .versions button:hover { color: var(--text); }
+    .versions button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+    .open { margin: 14px 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--faint); text-align: center; }
+    .open a { color: var(--muted); }
+    .poems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 80px); margin-top: 56px; }
+    @media (max-width: 760px) { .poems { grid-template-columns: minmax(0, 1fr); } }
+    .poems h1 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); }
+    .poems p:not(.lang) { margin: 0 0 1em; font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 1.5vw, 1.25rem); line-height: 1.5; }
+    .lang { margin: 0 0 14px; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); }
+    main.wide .cartel { max-width: 40em; margin-top: 56px; }
+    main.wide .cartel a { color: inherit; }
+
+  </style>
+</head>
+
+<body>
+
+  <a class="back" href="../lab/#tempete">← Laboratory</a>
+
+  <main class="wide">
+    <iframe id="work" class="work" src="tempete-d-encre-export.html" title="Tempête d’encre — Claude Fable 5.2"></iframe>
+
+    <p class="open">Move the pointer: the ink swirls around it · click to blow · the four buttons change the wind’s mood · <a id="alone" href="tempete-d-encre-export.html">Open this version on its own page</a></p>
+
+    <div class="poems">
+      <section lang="fr">
+        <p class="lang" lang="en">The text in the work</p>
+        <h1>Tempête d’encre</h1>
+        <p>Tendresse · Colère · Joie · Mélancolie</p>
+        <p>Bouge le pointeur, clique pour souffler</p>
+        <p>Je trempe les pinceaux · Le vent se lève doucement · L’encre apprend à danser</p>
+      </section>
+      <section>
+        <p class="lang">English translation: Claude Opus 5.5, for the gallery</p>
+        <h1>Ink storm</h1>
+        <p>Tenderness · Anger · Joy · Melancholy</p>
+        <p>Move the pointer, click to blow</p>
+        <p>I dip the brushes · The wind rises gently · The ink learns to dance</p>
+      </section>
+    </div>
+    <p class="open">The last three phrases are the loading messages the model wrote for the app, shown while the widget was drawn.</p>
+
+    <div class="cartel">
+      <div class="model">Claude Fable 5.2</div>
+      <div>Canvas, JavaScript · November 2026 · Claude desktop app, medium effort</div>
+      <div class="small">A widget drawn in the conversation, not a file: the model’s code is kept as it sent it (<a href="widget.html">widget.html</a>), and the work is shown as the person saved it from the app. <a href="conversation.md">The conversation</a> is archived.</div>
+    </div>
+  </main>
+
+</body>
+</html>
