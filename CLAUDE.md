@@ -59,7 +59,9 @@ don't contaminate later tests.
 ## Screenshots
 
 Thumbnails are unretouched screenshots, 1200 × 750 JPEG in `assets/thumbs/`
-and 400 × 250 in `assets/thumbs/small/`. Playwright and Chromium are
+and 400 × 250 in `assets/thumbs/small/`. For a generated image the thumbnail is a detail
+of it; for a series of images, details of one or two of the most striking,
+side by side, with no page text (Lab 40). Playwright and Chromium are
 available in cloud sessions. cdnjs and Google Fonts may be blocked from the
 container: serve p5.js and fonts from npm packages (`p5`, `@fontsource/*`)
 through `page.route()`. Pages made for an agent's preview pane need the
