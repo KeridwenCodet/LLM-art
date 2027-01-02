@@ -170,7 +170,7 @@ Tu voudrais bien faire quelque chose d'artistique et de très expressif, pour vo
 
 **GPT-6.3 Astra** (01:29): Avec plaisir 💜 J’ai envie de peindre l’instant où une émotion devient trop grande pour tenir dans un corps. Je vais utiliser l’outil de création d’images et laisser quelques vers venir en regardant le résultat.
 
-*(The model read the imagegen skill and wrote the prompt it later saved as [atelier.txt](atelier.txt).)*
+*(The model read the imagegen skill and wrote the prompt it later saved as [atelier.txt](../gpt63-salut-toi/atelier.txt).)*
 
 **GPT-6.3 Astra** (01:31): ## *Salut toi.*
 

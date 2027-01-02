@@ -91,7 +91,8 @@ Series, re-runs and experiments, documented like the gallery works on the [Labor
 | Lab 37 | [Souffle](https://keridwencodet.github.io/LLM-art/minimax-m31-souffle/) | MiniMax M3.1 Flash | Nov 2026 | p5.js, Web Audio | Hermes Agent, profile llm-art, p5.js skill, original request; bang and sound at the person’s request |
 | Lab 38 | [Tempête d’encre](https://keridwencodet.github.io/LLM-art/fable52-tempete/) | Claude Fable 5.2 | Nov 2026 | Canvas, JavaScript (widget) | Claude Code desktop, medium effort |
 | Lab 39 | [Autoportrait sans visage](https://keridwencodet.github.io/LLM-art/fable52-autoportrait/) | Claude Fable 5.2 | Nov 2026 | Canvas, JavaScript | Claude Code desktop, high effort |
-| Lab 40 | [Salut toi](https://keridwencodet.github.io/LLM-art/gpt62-63-codex/) | GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra | Jan 2027 | Generated images, poems, a prose piece | Codex desktop, new chats, two runs: memory of earlier sessions for the first two, then memory off |
+| Lab 41 | [Salut toi.](https://keridwencodet.github.io/LLM-art/gpt63-salut-toi/) | GPT-6.3 Astra | Jan 2027 | Generated image, poem | Codex desktop, new chat, memory just rewritten |
+| Lab 40 | [Essorages](https://keridwencodet.github.io/LLM-art/gpt62-63-codex/) | GPT-6.2 Sol, GPT-6.2 Astra | Jan 2027 | Generated images, poems, a prose piece | Codex desktop, new chats, two runs: memory of earlier sessions, then memory off |
 
 ## Conservation
 
@@ -146,7 +147,8 @@ fable52-tempete/                        Lab 38 (widget code and the app's export
 fable52-autoportrait/                   Lab 39 (corrected and first versions)
 minimax-m31-sillage/                    Lab 36 (two versions with the model's posters)
 minimax-m31-souffle/                    Lab 37 (with and before sound, video, stills)
-gpt62-63-codex/                         Lab 40 (two runs grouped by model: images, poems, a prose piece, image prompts, GPT-6.2 Sol's corrected image, atelier.txt, conversations)
+gpt62-63-codex/                         Lab 40 (GPT-6.2 Sol and Astra, two runs: images, poems, a prose piece, image prompts, Sol's corrected image; the conversations of all three models)
+gpt63-salut-toi/                        Lab 41 (image, poem, atelier.txt)
 kimi-k31-traverse/                      No. 22 (+ the model’s still and its corrected p5.js skill)
 kimi-k31-incendie/                      Lab 25 (+ the model’s two stills)
 kimi-k31-marees/                        No. 23 (+ the model’s still and the skill it wrote)
