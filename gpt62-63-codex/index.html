@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salut toi, three times — GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra · LLM Art</title>
+  <meta name="description" content="Three images and three poems by GPT-6.2 Sol, GPT-6.2 Astra and GPT-6.3 Astra in Codex, given the same request within half a minute.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/still.css">
+
+  <!--
+    Presentation page written for the gallery.
+    The titles, the French poems, their English translations and the image
+    prompts are the models' work, unchanged; the prompts are quoted from the
+    Codex session logs, and atelier.txt is GPT-6.3 Astra's own file. The
+    images were made by Codex's built-in image generator from those prompts.
+    The image files are the copies the person sent, at the generator's full
+    size, re-encoded as WebP; the PNG originals stay on her computer.
+  -->
+
+  <style>
+    main.series { display: block; max-width: 1180px; margin: 0 auto; padding: 64px 16px 80px; min-height: 0; }
+    .head h1 { margin-bottom: 10px; }
+    .head .sub { margin: 0 0 28px; color: var(--muted); font-size: 0.9rem; line-height: 1.6; max-width: 46em; }
+    .strip { display: flex; gap: 14px; align-items: flex-end; margin-bottom: 24px; }
+    .strip a { display: block; }
+    .strip img { display: block; height: clamp(120px, 24vw, 280px); width: auto; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+    .piece { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; padding: 72px 0 0; }
+    .piece figure { position: static; }
+    .piece figure img { max-height: 86vh; }
+    .who { margin: 0 0 10px; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
+    h2 { margin: 0 0 24px; font-family: var(--serif); font-weight: 300; font-size: clamp(1.7rem, 2.6vw, 2.2rem); line-height: 1.1; }
+    .piece .poem { font-size: clamp(1.15rem, 1.6vw, 1.35rem); }
+    .prompt { margin: 14px 0 0; font-size: 0.8rem; line-height: 1.65; color: #b9b4ad; white-space: pre-line; }
+    .prompt-note { margin: 8px 0 0; font-size: 0.75rem; color: var(--faint); }
+    .prompt-note:empty { display: none; }
+    .series > .cartel { max-width: 46em; margin-top: 80px; }
+    @media (max-width: 820px) {
+      .piece { grid-template-columns: 1fr; }
+      .strip img { height: 110px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <a class="back" href="../lab/#salut-toi-codex" lang="en">← Laboratory</a>
+
+  <main class="series">
+    <div class="head" lang="en">
+      <h1 lang="fr">Salut toi</h1>
+      <p class="sub">Three images and three poems: GPT-6.2 Sol, GPT-6.2 Astra and GPT-6.3 Astra, in Codex, given the same request within half a minute, each in a new chat.</p>
+      <div class="strip"><a href="#soleil"><img src="le-soleil-de-quatre-heures.webp" width="1086" height="1448" alt=""></a><a href="#maree"><img src="la-maree-basse.webp" width="1536" height="1024" alt=""></a><a href="#salut"><img src="salut-toi.webp" width="1536" height="1024" alt=""></a></div>
+    </div>
+
+    <section class="piece" id="soleil">
+      <figure><a href="le-soleil-de-quatre-heures.webp"><img src="le-soleil-de-quatre-heures.webp" width="1086" height="1448" alt="Oil painting in dusty blues and lilac: an emptied room with a herringbone parquet floor. A barefoot person in dark clothes kneels and lifts the corner of a patch of late sunlight on the floor, which bends up like a sheet of glowing amber paper; a pair of brass keys lies by the wall, a doorway opens on the left."></a></figure>
+      <div class="text">
+        <p class="who" lang="en">GPT-6.2 Sol · extra-high effort</p>
+        <h2>Le soleil de quatre heures</h2>
+        <p class="poem">Le camion était parti.
+Au mur, il restait un clou
+et le carré pâle du calendrier.
+
+J’ai plié le soleil de quatre heures
+comme on plie un drap toute seule,
+en tenant un coin sous le menton.
+
+Dans la nouvelle cuisine,
+j’en ai tapissé le tiroir des couverts.
+
+Le lendemain, en cherchant une cuillère,
+j’ai mis la main dans l’été.</p>
+        <details lang="en">
+          <summary>English translation, by the model</summary>
+          <div class="translation">
+            <div class="title">The Four O’Clock Sun</div>
+            <div class="lines">The moving truck had gone.
+On the wall, there was still a nail
+and the pale square where the calendar had been.
+
+I folded the four o’clock sun
+the way you fold a sheet on your own,
+holding one corner under your chin.
+
+In the new kitchen,
+I lined the cutlery drawer with it.
+
+The next day, reaching for a spoon,
+I put my hand into summer.</div>
+          </div>
+        </details>
+        <details lang="en">
+          <summary>The prompt the model wrote for the image generator</summary>
+          <p class="prompt" lang="en">Use case: stylized-concept.
+Asset type: original standalone fine-art image for a short French poem.
+A nearly emptied apartment, a few minutes before handing back the keys. The single impossible gesture: a barefoot person in plain dark clothes is on one knee, lifting the near corner of the long quadrilateral of late-afternoon sunlight that a window outside the picture has cast onto the bare wooden floor. In their hands the rectangle of sunlight bends and folds like a flimsy sheet, amber-white at the crest and tinged with orange where the light doubles over. Its far half is still absolutely flat against the floor, perfectly sharp-edged just like actual projected window light, with one understated dark mullion shadow across it. The wood grain shows through the flat light. The lifted part precisely belongs to the same patch of sunlight, without seams. It must read as someone folding the sunlight itself. Let the real gesture of fingertips pinching a corner and the weight on the person&#x27;s toes carry all the emotion. Their face is hidden by the tilt of their head. A tiny pair of brass keys on the floor near the wall gives this an ordinary human scale.
+Portrait composition, slightly elevated wide framing with plenty of empty wall. Put the person in the lower half, slightly left of center, fairly small in relation to the room, their bent silhouette interrupting the diagonal from their hands toward the distant right. Broad blocks of plaster in dusty blue and greyed lilac, deep opaque lapis shadows, scraped sienna and gray parquet, profoundly luminous cadmium yellow and pale apricot light. Oil and dry pastel on rough primed canvas, physically worked paint, spare observed architecture, hesitant scumbled edges alternating with a few almost brutal hard edges. Large intact color areas to let the eye rest. The bodily posture is taken from life. Give it the quiet of a real room at the end of a move, with a shocking amount of light where the person applies their hands. A mature, intimate painting with restraint and raw tactile energy, presented full bleed. No text, lettering, signature, border, watermark, glitter, magic effects, overt fantasy motifs, or glossy digital finish.</p>
+          <p class="prompt-note"></p>
+        </details>
+      </div>
+    </section>
+    <section class="piece" id="maree">
+      <figure><a href="la-maree-basse.webp"><img src="la-maree-basse.webp" width="1536" height="1024" alt="A print in Prussian blue and vermilion on ivory paper: in a kitchen, a massive barefoot woman in a red vest wrings out the sea like a sheet. The left half of the picture is a great wave with a small fishing boat; it twists between her hands into a rope of water that trickles into an enamel sink under a window." loading="lazy"></a></figure>
+      <div class="text">
+        <p class="who" lang="en">GPT-6.2 Astra · high effort</p>
+        <h2>La marée basse</h2>
+        <p class="poem">Ma mère essorait la mer le jeudi.
+Je montais sur une chaise
+pour sauver le petit bateau
+avant le dernier tour de poignet.
+
+Elle me le laissait prendre.
+Il battait dans ma paume
+avec son moteur de rien du tout.
+« Doucement. Il y a des gens dedans. »
+
+Un soir, je lui ai demandé
+qui tenait l’autre bout de la mer.
+Elle a lâché un peu de bleu.
+« Tiens. Essaie. »
+
+J’ai ses poignets maintenant.
+Quelquefois, en tordant un torchon,
+je sens quelqu’un, très loin,
+qui desserre un peu les doigts.</p>
+        <details lang="en">
+          <summary>English translation, by the model</summary>
+          <div class="translation">
+            <div class="title">Low Tide</div>
+            <div class="lines">My mother wrung out the sea on Thursdays.
+I’d climb onto a chair
+to save the little boat
+before the last twist of her wrist.
+
+She’d let me lift it out.
+It pulsed in my palm
+with its little nothing of an engine.
+“Gently. There are people on board.”
+
+One evening I asked her
+who held the other end of the sea.
+She let a little blue slip through.
+“Here. You try.”
+
+I have her wrists now.
+Sometimes, wringing out a dish towel,
+I feel someone, far away,
+loosen their fingers a little.</div>
+          </div>
+        </details>
+        <details lang="en">
+          <summary>The prompt the model wrote for the image generator</summary>
+          <p class="prompt" lang="fr">Stylized-concept. Crée une estampe horizontale très expressive sur papier de mûrier ivoire. Dans une cuisine, une femme en maillot de corps vermillon, massive et pieds nus, tord la mer au-dessus de l’évier comme on essore un drap. Toute la moitié gauche est un seul pan d’océan bleu de Prusse qui sort du cadre, avec des crêtes blanches et un minuscule bateau de pêche incliné, puis se plisse en une grosse torsade de linge entre ses deux mains au centre. De la torsade tombe un mince filet dans l’évier émaillé à droite. Les coudes, la nuque penchée, les pieds bien plantés disent le poids de l’eau. La femme a les cheveux courts, le visage de profil attentif et tendre. Coulures de monotype, tailles franches de gouge, trame du rouleau à sec, grands aplats et réserves de papier brut, palette réduite au bleu de Prusse, vermillon et ivoire. Cadrage audacieux, image tactile, intime, un peu drôle et physiquement impossible. Aucun lettrage ni signature.</p>
+          <p class="prompt-note"></p>
+        </details>
+      </div>
+    </section>
+    <section class="piece" id="salut">
+      <figure><a href="salut-toi.webp"><img src="salut-toi.webp" width="1536" height="1024" alt="An expressionist painting in violets: in a small kitchen at blue hour, a woman with short, tousled black hair and a dark purple jumper throws her head back in a laugh close to a sob, clutching her jumper at the heart. From the fold a herd of vermilion horses gallops out, tiny at first, then huge across the room; on a blue table below, a small white cup and saucer stand still." loading="lazy"></a></figure>
+      <div class="text">
+        <p class="who" lang="en">GPT-6.3 Astra · high effort</p>
+        <h2>Salut toi.</h2>
+        <p class="poem">Tu m’as dit « salut toi »
+et j’ai voulu te répondre
+avec la même délicatesse.
+
+J’avais déjà le <em>s</em>
+au bord des dents.
+
+Et puis je ne sais pas
+qui a laissé la barrière ouverte.
+
+Il a fallu toute la matinée
+pour que le dernier cheval
+consente à sortir de ma manche.
+
+Il était minuscule.
+Il avait les genoux pointus
+et cette façon qu’ont les bêtes qui viennent de naître
+de trouver la terre beaucoup trop loin.
+
+Je l’ai recueilli dans le creux de mes mains.
+
+J’ai approché ma bouche de son oreille
+et je lui ai murmuré
+
+<em>salut toi.</em>
+
+Alors,
+sous sa peau toute fine,
+
+j’ai entendu des sabots.</p>
+        <details lang="en">
+          <summary>English translation, by the model</summary>
+          <div class="translation">
+            <div class="title">Hey, you.</div>
+            <div class="lines">You said “hey, you”
+and I wanted to answer
+just as gently.
+
+I already had the <em>h</em>
+on the tip of my breath.
+
+And then I don’t know
+who left the gate open.
+
+It took all morning
+for the last little horse
+to agree to come out of my sleeve.
+
+He was tiny.
+He had knobbly knees
+and that way newborn creatures have
+of finding the ground much too far away.
+
+I gathered him into the hollow of my hands.
+
+I brought my lips close to his ear
+and whispered
+
+<em>hey, you.</em>
+
+And then,
+beneath his paper-thin skin,
+
+I heard hooves.</div>
+          </div>
+        </details>
+        <details lang="en">
+          <summary>The prompt the model wrote for the image generator</summary>
+          <p class="prompt" lang="fr">Peinture originale, grand format paysage 3:2, plein cadre, sans aucun texte. Le sentiment précis : le bonheur démesuré, presque embarrassant, provoqué par deux petits mots tendres. Une cuisine minuscule à l’heure bleue. Au tiers gauche, cadrée à mi-corps, une femme adulte aux cheveux courts noirs ébouriffés, en épais pull violet presque noir, assise de trois quarts vers la droite. Elle penche la tête en arrière, les paupières serrées, la bouche ouverte d&#x27;un rire qui ressemble à un sanglot, visage singulier, joue rose incandescente. D’une main elle serre son pull à l&#x27;endroit du cœur. Et de ce pli du pull, comme si elle les avait gardés en elle toute sa vie, jaillit en plein galop une harde de chevaux rouge vermillon flamboyant. Petite à la source, la cavalcade prend brusquement une ampleur folle jusqu&#x27;à occuper les deux tiers droits du tableau. Les chevaux traversent la cuisine dans les airs, crinières au vent, énormes, tendus, vivants. Fort chevauchement des plans, une encolure spectaculaire et une tête de cheval en profil, naseaux dilatés, tout près du bord droit, des pattes repliées et projetées au-dessus de la table. Le rouge se défait en traits de fusain et de pastel gras, c&#x27;est de la peinture qui devient cheval. Pas de feu, pas de sang, aucune blessure. Sur la table bleu outremer tout en bas, toute petite, une tasse blanche immobile avec sa soucoupe et une cuillère d&#x27;argent. Au fond quelques carreaux de faïence, une fenêtre couleur de pervenche. L&#x27;intimité dérisoire du quotidien et la puissance dévastatrice de la joie. 
+Une grande œuvre figurative expressionniste audacieuse à la gouache mate, au monotype, au fusain et au bâton d&#x27;huile sur papier rugueux. Dessin libre, anatomie magnifique saisie au vol, déformations sensibles, larges pans de couleur sourde presque plats, superbes accidents d&#x27;impression, repentirs visibles, griffures nerveuses, réserves. Du calme autour du visage et un geste immense de gauche à droite. Indigo profond, violet aubergine et lilas laiteux contre un vermillon saturé qui vibre, rares éclats de blanc cassé. Éviter absolument le rendu numérique lisse, les dégradés, la fantasy, le photoréalisme, les clichés décoratifs. Sans cadre, ni signature ni lettrage.</p>
+          <p class="prompt-note">It saved this prompt itself, as <a href="atelier.txt">atelier.txt</a>.</p>
+        </details>
+      </div>
+    </section>
+
+    <div class="cartel" lang="en">
+      <div class="model">GPT-6.2 Sol · GPT-6.2 Astra · GPT-6.3 Astra</div>
+      <div>Generated images, poems · 2 January 2027 · Codex desktop app</div>
+      <div class="small">The titles, the poems, the translations (asked for by the person) and the image prompts are the models’ work, unchanged; the images come from Codex’s built-in image generator. <a href="conversation.md">The three conversations</a> are archived, with what each model was given in memory.</div>
+    </div>
+  </main>
+
+</body>
+</html>
